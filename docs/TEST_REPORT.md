@@ -236,3 +236,12 @@ CI identified that the new DELETE self-account test did not reach the route's se
 - CI status for this new test: pending.
 - Limitation: SQLite serializes the competing write transactions. This is not proof of Cloudflare D1 concurrency semantics or deployed Worker behavior.
 - No remote D1 migration/write, Preview deployment, Production change, `main` update or PR merge occurred.
+
+
+## 2026-11-29 — Development CI completed successfully; Preview MFA runtime remains open
+
+- Run [#46225452389](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46225452389) completed with conclusion **success** for commit `31303544a89a517294cf77b536284456faa77cee` on `current-focus-development`.
+- All 22 validation/test steps passed, including Worker/site validation, RBAC contract, authenticated Admin API integration, five-round competing last-active-Admin SQLite transactions, CMS/Page Builder atomicity, CMS revision SQL, password compatibility, MFA crypto/source-contract and challenge persistence/replay transaction tests, course pricing, registration and quotation tests.
+- Review of migration `0020_admin_mfa_challenge_state.sql` and Preview deployment/audit configuration was read-only. SQLite migration-order tests do not prove Cloudflare D1 migration behavior or deployed Worker behavior.
+- Migration 0020 has not been applied in this checkpoint. No remote D1 write, Preview deployment, Production change, `main` update or PR merge occurred.
+- Next evidence required: fresh manual read-only Preview D1 migration audit; explicit approval before any Preview migration/deploy; then authenticated Preview MFA enrollment/login, sequential/concurrent replay, recovery-code single-use, reset/session revocation and RBAC tests.

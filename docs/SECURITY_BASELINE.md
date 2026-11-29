@@ -149,3 +149,8 @@ See `docs/PROJECT_MASTER_STATUS.md`, `docs/TEST_REPORT.md`, `docs/PASSWORD_STORA
 ## 2026-11-29 — Last-active-Admin concurrent-removal test refinement
 
 The source-level conditional UPDATE guard is now exercised by five competing SQLite PATCH/DELETE transaction rounds. The expected invariant is that one active Admin remains after competing demotion/disable operations. This adds deterministic local-database transaction evidence only; it does not establish Cloudflare D1 concurrency behavior. CI is pending. The live Preview acceptance gate and formal ASVS Level 2 assessment remain open. No remote database or Production operation occurred.
+
+
+## 2026-11-29 — CI evidence and MFA Preview acceptance boundary
+
+Development validation [#46225452389](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46225452389) passed all 22 steps for commit `31303544a89a517294cf77b536284456faa77cee`, including Admin API integration, last-active-Admin competing SQLite transactions, MFA cryptographic/source-contract and challenge replay transaction tests. Read-only review of migration 0020 and the Preview configuration/workflows found the intended dedicated Preview D1 binding and branch-restricted deployment/audit paths. These checks do not establish remote D1 migration state or authenticated Preview security. Migration 0020 remains unapplied in this checkpoint. Require a fresh read-only Preview migration audit and explicit authorization before any Preview migration or deployment; then perform authenticated MFA/RBAC/replay acceptance. No Production or remote database operation occurred.

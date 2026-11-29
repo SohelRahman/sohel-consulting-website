@@ -201,3 +201,12 @@ Added two further authenticated Worker-handler tests: `content.view` is denied C
 Added five competing SQLite transaction rounds to `scripts/test-admin-last-admin-sqlite.py`: separate connections concurrently attempt an Admin demotion and an Admin disablement. Each round must yield exactly one successful conditional update and preserve one active Admin. The existing development workflow already runs this test. CI is pending; do not treat SQLite transaction behavior as proof of Cloudflare D1 concurrency. No remote D1 action, Preview deployment, Production change, `main` update or PR merge was performed.
 
 **Next priority:** after CI confirmation, proceed to the approval-gated Preview migration 0020 and authenticated MFA/RBAC acceptance. If Preview approval is not yet available, continue safe source/test work and formal ASVS evidence preparation without changing remote infrastructure.
+
+
+## 2026-11-29 — Latest CI and Preview MFA readiness review
+
+- Latest development commit: `31303544a89a517294cf77b536284456faa77cee` on `current-focus-development`.
+- Validation run [#46225452389](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46225452389) completed successfully; all 22 steps passed, including the concurrent last-active-Admin SQLite test.
+- Read-only review of `migrations/0020_admin_mfa_challenge_state.sql`, migration 0019, `wrangler.preview.toml`, and the Preview deployment/audit workflows completed. Migration 0020 is additive and has local SQLite migration-order/transaction coverage; that is not remote D1 proof.
+- Next: start the manual read-only workflow **Audit Cloudflare Preview D1 migrations (read-only)** from GitHub Actions on `current-focus-development`; record the exact run and whether migration 0020 is pending. Do not apply it yet. Obtain explicit approval before any Preview migration or deployment. Then run authenticated Preview MFA enrollment/login, sequential and concurrent challenge replay, recovery-code single-use, MFA reset/session revocation, and RBAC acceptance.
+- No migration, D1 write, Preview deployment, Production action, `main` update or PR merge was performed. Codex remains skipped.
