@@ -10,6 +10,12 @@ const checks=[
   ["Page CMS seed helper prepares guarded content inserts and version snapshots",helper.includes("INSERT OR IGNORE INTO cms_content")&&helper.includes("WHERE EXISTS (SELECT 1 FROM pages")&&helper.includes("changes()>0")],
   ["Page creation, CMS seed and audit are committed in one D1 batch",create.includes("env.DB.batch(statements)")&&create.includes("builderPageCmsStatements")&&create.includes("INSERT INTO audit_logs")],
   ["Page structure update, CMS registration and audit share one D1 batch",update.includes("env.DB.batch(statements)")&&update.includes("builderPageCmsStatements")&&update.includes("INSERT INTO audit_logs")],
+  ["Draft save updates draft_json without replacing the published snapshot",update.includes("draft_json=?")&&update.includes("published_json=CASE WHEN ?=1 THEN ? ELSE published_json END")],
+  ["Publish atomically copies the sanitized draft into published_json and advances published status",update.includes("published_json=CASE WHEN ?=1 THEN ? ELSE published_json END")&&update.includes("status=CASE WHEN ?=1 THEN 'published' ELSE status END")&&update.includes("published_at=CASE WHEN ?=1 THEN CURRENT_TIMESTAMP ELSE published_at END")],
+  ["Draft and publish audit actions are selected from the same publish flag inside the atomic batch",update.includes("publish?\"page_published\":\"page_draft_saved\"")&&update.includes("INSERT INTO audit_logs")],
+  ["Page update reports success only when the guarded page UPDATE changed a row",update.includes("if(!results[0]?.meta?.changes)")],
+  ["CMS content version snapshots are conditional on a successful content registration",helper.includes("WHERE changes()>0")&&helper.includes("INSERT INTO cms_static_content_versions")]
+
   ["CMS key registration is capped below the D1 per-invocation binding limit",update.includes("cmsStatements.length>800")&&update.includes("too many CMS fields")],
   ["Missing page update does not seed CMS records or report success",update.includes("if(!results[0]?.meta?.changes)")],
   ["Page deletion, CMS cleanup, history cleanup and audit share one D1 batch",remove.includes("env.DB.batch([")&&remove.includes("DELETE FROM pages")&&remove.includes("DELETE FROM cms_content")&&remove.includes("DELETE FROM cms_static_content_versions")&&remove.includes("INSERT INTO audit_logs")],
