@@ -279,3 +279,11 @@ CI identified that the new DELETE self-account test did not reach the route's se
 **Result:** The owner reports that the existing Preview Admin dashboard displays MFA as enabled.
 
 **Evidence classification:** Owner-observed dashboard status. It does not independently prove successful fresh second-factor authentication, challenge expiration, sequential or concurrent replay rejection, recovery-code single-use, or reset/session revocation. Those tests remain open.
+
+## 2026-11-29 — Owner-confirmed Preview MFA sign-in test passed
+
+**Environment:** deployed Preview Worker, existing Preview Admin account.
+
+**Procedure/result:** owner signed out, initiated a fresh sign-in, observed password acceptance and the second-factor verification screen, submitted a fresh authenticator code, and successfully entered the Admin dashboard. **Result: PASS (owner-observed end-to-end login).** An earlier attempt displayed an invalid/expired challenge message; the fresh sign-in and fresh code succeeded. No OTP or other authentication secret was shared or recorded.
+
+**Evidence boundary:** this is manual owner acceptance for a normal MFA login path. It does not establish challenge replay resistance under sequential/concurrent requests, expiry edge cases, recovery-code single-use, MFA reset/session revocation, role-boundary enforcement, or ASVS Level 2 completion. Those tests remain open.
