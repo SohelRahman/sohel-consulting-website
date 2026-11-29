@@ -424,3 +424,47 @@ async function requestJson(path, { user, cookie, method = "POST", body = {}, ori
 }
 
 console.log(`PASS authenticated Worker Admin API integration: ${expandedScenarios} scenarios`);
+
+// Page Builder and Media Library: exercise the real Worker authorization boundary.
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["pages.view"] });
+  const read = await requestPath("/api/admin/pages", { user: auth.user, cookie: auth.cookie });
+  assert.equal(read.status, 200, "pages.view can read the custom-page collection");
+  assert.deepEqual(await read.json(), { pages: [] });
+  const create = await requestJson("/api/admin/pages", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: {}
+  });
+  assert.equal(create.status, 403, "pages.view cannot create custom pages");
+  expandedScenarios += 2;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["pages.manage"] });
+  const response = await requestJson("/api/admin/pages", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: {}
+  });
+  assert.equal(response.status, 400, "pages.manage passes RBAC and reaches page input validation");
+  expandedScenarios++;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["media.view"] });
+  const read = await requestPath("/api/admin/media", { user: auth.user, cookie: auth.cookie });
+  assert.equal(read.status, 200, "media.view can read the Media Library");
+  assert.deepEqual(await read.json(), { items: [], cursor: null });
+  const upload = await requestJson("/api/admin/media/upload", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: {}
+  });
+  assert.equal(upload.status, 403, "media.view cannot upload media");
+  const remove = await requestJson("/api/admin/media/delete", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: { public_id: "sohel-consulting/test" }
+  });
+  assert.equal(remove.status, 403, "media.view cannot delete media");
+  expandedScenarios += 3;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["media.manage"] });
+  const response = await requestJson("/api/admin/media/delete", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: { public_id: "sohel-consulting/test" }
+  });
+  assert.equal(response.status, 503, "media.manage passes RBAC and reaches Cloudinary configuration validation");
+  expandedScenarios++;
+}
