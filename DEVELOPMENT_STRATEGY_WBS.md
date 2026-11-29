@@ -143,3 +143,9 @@ Owner reports the existing Preview Admin dashboard displays MFA as enabled. Mark
 **Accepted (owner-confirmed):** existing Preview Admin account can complete a fresh password sign-in, receive the MFA challenge, submit a fresh authenticator code and enter the Admin dashboard. No additional account was created.
 
 **Still open:** automated/independent challenge expiry and sequential/concurrent replay checks against deployed Preview; recovery-code single-use; MFA reset and session revocation; limited-user role/permission boundaries; CMS and Page Builder authorization/concurrency acceptance; remaining business workflow and ASVS Level 2 evidence. This single successful login must not be generalized into acceptance of all MFA lifecycle controls.
+
+## 2026-11-29 — RBAC test coverage update
+
+**Automated handler coverage expanded and CI passed:** actual Worker integration tests now verify Page Builder read permission and create denial, manage-permission validation reachability, Media Library read permission, upload/delete denial for view-only users, and authorization pass-through for media managers. CI [#46231129170](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46231129170) passed all 22 steps for commit `3cd73f527678772ab2764952d1f534dbfa8eaaa1`.
+
+**Acceptance boundary:** the D1 binding is mocked. Live Preview RBAC with separate limited-user identities, styles and full permission matrix, direct API denial, and data-isolation checks remain open. No live account or role was changed.
