@@ -51,8 +51,8 @@ function createDb() {
       for(const item of items){
         const sql=item.sql, v=item.values;
         if(sql.startsWith("UPDATE pages SET")){
-          const page=state.pages.get(v[10]);
-          changes=page&&page.language===v[11]?1:0;
+          const page=state.pages.get(v[9]);
+          changes=page&&page.language===v[10]?1:0;
           if(changes){
             page.title=v[0]; page.seo_title=v[2]; page.seo_description=v[3]; page.draft_json=v[4];
             if(v[5]===1){page.published_json=v[6];page.status="published";page.published_at="published-now";}
@@ -68,7 +68,7 @@ function createDb() {
           if(changes)state.versions.push({key,value:state.cms.get(key).draft_value,version_type:"draft",created_by:v[0]});
         } else if(sql.startsWith("INSERT INTO audit_logs")){
           changes=sql.includes("WHERE EXISTS")?Number(state.pages.has(v.at(-1))):sql.includes("WHERE changes()>0")?Number(results.at(-1)?.meta?.changes===1):1;
-          if(changes)state.audit.push({action:v.find(x=>x==="page_published"||x==="page_draft_saved")||"page_created",entity_id:v.at(-2)});
+          if(changes)state.audit.push({action:sql.includes("'page_deleted'")?"page_deleted":sql.includes("'page_created'")?"page_created":v[2],entity_id:sql.includes("'page_deleted'")?v[2]:sql.includes("'page_created'")?v[2]:v[3]});
         } else if(sql.startsWith("DELETE FROM pages")){
           changes=state.pages.delete(v[0])?1:0;
         } else if(sql.startsWith("DELETE FROM cms_content")){
