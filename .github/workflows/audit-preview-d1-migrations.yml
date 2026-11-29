@@ -2,6 +2,11 @@ name: Audit Cloudflare Preview D1 migrations (read-only)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - current-focus-development
+    paths:
+      - .github/workflows/audit-preview-d1-migrations.yml
 
 permissions:
   contents: read
