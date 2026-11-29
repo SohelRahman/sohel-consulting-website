@@ -468,3 +468,24 @@ console.log(`PASS authenticated Worker Admin API integration: ${expandedScenario
   assert.equal(response.status, 503, "media.manage passes RBAC and reaches Cloudinary configuration validation");
   expandedScenarios++;
 }
+
+// Page Styles: view and manage permissions are enforced by the actual Worker handler.
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["styles.view"] });
+  const read = await requestPath("/api/admin/page-styles", { user: auth.user, cookie: auth.cookie });
+  assert.equal(read.status, 200, "styles.view can read page-style records");
+  assert.deepEqual(await read.json(), { styles: [] });
+  const write = await requestJson("/api/admin/page-styles", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: {}
+  });
+  assert.equal(write.status, 403, "styles.view cannot create or publish style drafts");
+  expandedScenarios += 2;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["styles.manage"] });
+  const response = await requestJson("/api/admin/page-styles", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: { key: "unsupported.element", style: {} }
+  });
+  assert.equal(response.status, 400, "styles.manage passes RBAC and reaches supported-element validation");
+  expandedScenarios++;
+}
