@@ -34,6 +34,8 @@ jobs:
         run: node scripts/test-rbac-contract.mjs
       - name: Authenticated Admin API handler integration tests
         run: node scripts/test-admin-api-auth.mjs
+      - name: Page Builder Worker mutation integration tests
+        run: node scripts/test-page-builder-worker.mjs
       - name: Admin last-active guard SQLite atomicity tests
         run: python3 scripts/test-admin-last-admin-sqlite.py
       - name: Check CMS write atomicity contract
