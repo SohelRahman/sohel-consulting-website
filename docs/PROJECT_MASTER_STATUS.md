@@ -816,3 +816,8 @@ The first CI run for the self-protection cases exposed a test-fixture mismatch: 
 - Updated the mocked Worker-handler tests and added scripts/test-admin-last-admin-sqlite.py, which executes the conditional SQL against SQLite and verifies that two sequential removal attempts cannot remove both active Admins, and that the sole active Admin is preserved for both PATCH and DELETE forms.
 - Evidence limitation: SQLite tests validate SQL behavior and serialized statement outcomes. They are not a live Cloudflare D1 concurrency test and do not prove concurrent request behavior in the deployed Worker. CI must pass before this change is recorded as validated.
 - No remote D1 migration, Preview deployment, Production deployment, secret/configuration change, main update or PR merge was performed.
+
+
+## 2026-11-29 — Competing last-Admin removal transaction test added
+
+Extended `scripts/test-admin-last-admin-sqlite.py` with five rounds of competing PATCH-demotion and DELETE-disable attempts using two independent SQLite connections and write transactions. Each round asserts exactly one operation succeeds and one active administrator remains. The existing CI workflow already invokes this test. **CI status: pending for this commit.** This is serialized SQLite transaction evidence, not a Cloudflare D1 concurrency guarantee or Preview runtime acceptance. No remote D1 migration/write, Preview deployment, Production change, `main` update or PR merge was performed.

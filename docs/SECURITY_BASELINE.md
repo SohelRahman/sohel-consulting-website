@@ -144,3 +144,8 @@ The intended target is OWASP ASVS Level 2. No completed requirement-by-requireme
 ## Related records
 
 See `docs/PROJECT_MASTER_STATUS.md`, `docs/TEST_REPORT.md`, `docs/PASSWORD_STORAGE_DESIGN_ASSESSMENT.md`, `docs/ARGON2ID_WASM_SECURITY_REVIEW.md`, `docs/ARGON2ID_CPU_TIME_MEASUREMENT.md`, `docs/ARGON2ID_BUILD_PROVENANCE.md`, `docs/PREVIEW_DEPLOYMENT.md` and `DEPLOYMENT-CHECKLIST.md`.
+
+
+## 2026-11-29 — Last-active-Admin concurrent-removal test refinement
+
+The source-level conditional UPDATE guard is now exercised by five competing SQLite PATCH/DELETE transaction rounds. The expected invariant is that one active Admin remains after competing demotion/disable operations. This adds deterministic local-database transaction evidence only; it does not establish Cloudflare D1 concurrency behavior. CI is pending. The live Preview acceptance gate and formal ASVS Level 2 assessment remain open. No remote database or Production operation occurred.

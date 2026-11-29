@@ -202,3 +202,8 @@ Use these documents as the operating record for engineering, testing and release
 - [Deployment Checklist](DEPLOYMENT-CHECKLIST.md) — development, Preview and release checks.
 
 Update the six project-control documents (Project Master Status, Next Chat Handover, README, Development Strategy WBS, Test Report and Security Baseline) after meaningful engineering milestones. Record evidence, limitations and approval boundaries; do not mark work complete without the corresponding test or deployment evidence.
+
+
+## 2026-11-29 development checkpoint
+
+The last-active-Admin SQLite test now includes competing PATCH-demotion and DELETE-disable transactions across separate database connections. It is wired into the existing development validation workflow. See `docs/TEST_REPORT.md` and `docs/PROJECT_MASTER_STATUS.md` for CI evidence and limitations. SQLite validation does not replace Cloudflare D1 or Preview runtime acceptance.

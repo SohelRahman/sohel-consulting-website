@@ -226,3 +226,13 @@ CI identified that the new DELETE self-account test did not reach the route's se
 - Updated the mocked Worker-handler tests and added scripts/test-admin-last-admin-sqlite.py, which executes the conditional SQL against SQLite and verifies that two sequential removal attempts cannot remove both active Admins, and that the sole active Admin is preserved for both PATCH and DELETE forms.
 - Evidence limitation: SQLite tests validate SQL behavior and serialized statement outcomes. They are not a live Cloudflare D1 concurrency test and do not prove concurrent request behavior in the deployed Worker. CI must pass before this change is recorded as validated.
 - No remote D1 migration, Preview deployment, Production deployment, secret/configuration change, main update or PR merge was performed.
+
+
+## 2026-11-29 — Competing last-Admin removal transaction coverage
+
+- Extended `scripts/test-admin-last-admin-sqlite.py` to run five rounds of concurrent PATCH-demotion and DELETE-disable attempts using separate SQLite connections.
+- Each round requires one conditional update to succeed, the competing update to affect zero rows, and exactly one active Admin to remain.
+- The existing `Validate development website` workflow already runs this script; no workflow change was required.
+- CI status for this new test: pending.
+- Limitation: SQLite serializes the competing write transactions. This is not proof of Cloudflare D1 concurrency semantics or deployed Worker behavior.
+- No remote D1 migration/write, Preview deployment, Production change, `main` update or PR merge occurred.

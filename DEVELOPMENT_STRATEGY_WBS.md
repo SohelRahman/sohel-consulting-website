@@ -100,3 +100,8 @@ No new completion date is committed. The earlier 15–25 working-day estimate wa
 - Keep Argon2id isolated pending security, provenance, licensing and owner approval.
 - Use TinyFish only when materially useful; avoid unnecessary calls/costs and unauthorized authenticated actions or data mutations.
 - Update the six project-control documents after meaningful changes.
+
+
+## 2026-11-29 — WBS 3.0 / Admin lifecycle source-test refinement
+
+Added concurrent competing-removal transaction coverage to the last-active-Admin SQLite test. This strengthens source-level data-integrity evidence under serialized SQLite write transactions. It does not close live D1 concurrency acceptance, authenticated Preview acceptance, MFA migration 0020, or ASVS verification. CI is pending. No remote mutation or deployment occurred.

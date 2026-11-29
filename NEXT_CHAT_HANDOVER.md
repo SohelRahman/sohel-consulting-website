@@ -194,3 +194,10 @@ Added two further authenticated Worker-handler tests: `content.view` is denied C
 - CI run `46051054897` failed in `scripts/test-admin-api-auth.mjs`: the self-delete test expected 400 but got 403 because the session fixture user ID was not UUID-shaped and did not match the target route ID.
 - Fixed by allowing a session identity override and using the same UUID for the token and account path. Fix commit: `d56c8ecdfecb8b208b109b1f10535ef7230f5066`.
 - Awaiting CI rerun. This was a test-fixture defect; no application route change, Preview deployment, D1 migration or Production operation occurred.
+
+
+## 2026-11-29 — Last-Admin concurrency test checkpoint
+
+Added five competing SQLite transaction rounds to `scripts/test-admin-last-admin-sqlite.py`: separate connections concurrently attempt an Admin demotion and an Admin disablement. Each round must yield exactly one successful conditional update and preserve one active Admin. The existing development workflow already runs this test. CI is pending; do not treat SQLite transaction behavior as proof of Cloudflare D1 concurrency. No remote D1 action, Preview deployment, Production change, `main` update or PR merge was performed.
+
+**Next priority:** after CI confirmation, proceed to the approval-gated Preview migration 0020 and authenticated MFA/RBAC acceptance. If Preview approval is not yet available, continue safe source/test work and formal ASVS evidence preparation without changing remote infrastructure.
