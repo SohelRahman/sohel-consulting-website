@@ -267,3 +267,9 @@ CI identified that the new DELETE self-account test did not reach the route's se
 - The push-triggered Preview deployment workflow [#46230014931](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014931) was **skipped**. No deployment occurred from this diagnostic commit.
 - Authenticated Preview acceptance remains blocked pending a safe, verified test-account path. Next: inspect existing account/bootstrap design and implement a secure owner-controlled Preview-only onboarding path if needed; obtain explicit approval before creating or modifying any Admin account. Then run authenticated MFA enrollment/login, challenge expiry and replay (sequential/concurrent), recovery-code single-use, MFA reset/session revocation, role-boundary and CMS/Page Builder acceptance.
 - No Production operation, secret rotation, `main` update or PR merge occurred.
+
+## 2026-11-29 — Owner-reported Preview Admin access
+
+**Result:** The owner reports successful sign-in and use of the existing Preview Admin account. This verifies that the account-access prerequisite is no longer blocking owner-operated Preview checks.
+
+**Evidence classification:** Owner-reported functional access. It is not an automated authenticated browser test and does not independently prove MFA enrollment state, challenge expiry/replay, recovery-code single-use, reset/session revocation, limited-user RBAC, CMS or Page Builder behavior. Those acceptance items remain open.
