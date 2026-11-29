@@ -1,3 +1,7 @@
+## 2026-11-29 — Preview D1 migration audit completed
+
+The read-only Cloudflare Preview D1 audit [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111) completed successfully. Cloudflare confirmed an active API token and the dedicated Preview database identity (`consulting-preview-db`). Wrangler reported `0020_admin_mfa_challenge_state.sql` as the sole pending migration; migration 0019 is therefore present in the remote migration ledger. The workflow's read-only guard passed. No remote D1 write, migration application, Preview deployment, Production action, `main` update or PR merge occurred. Migration 0020 was reviewed at source level: it adds the MFA challenge table and indexes plus two nullable claim-marker columns. The existing SQLite migration/replay test is useful local evidence, not a D1 rehearsal. Next gate: owner approval for Preview-only migration application and a separately approved Preview deployment, followed by authenticated MFA/RBAC acceptance.
+
 
 
 ## 2026-11-28 — Admin account creation integration coverage added
