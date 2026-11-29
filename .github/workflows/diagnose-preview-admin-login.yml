@@ -2,6 +2,9 @@ name: Diagnose Preview Admin login database
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - current-focus-development
 
 permissions:
   contents: read
@@ -12,7 +15,7 @@ concurrency:
 
 jobs:
   diagnose-preview:
-    if: github.ref == 'refs/heads/current-focus-development'
+    if: github.ref == 'refs/heads/current-focus-development' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[preview-admin-readonly-check]'))
     runs-on: ubuntu-latest
     steps:
       - name: Check out development branch
