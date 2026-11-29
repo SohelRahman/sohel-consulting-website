@@ -1,3 +1,7 @@
+## 2026-11-29 — Preview D1 audit result and next gate
+
+Read-only audit [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111) passed. Cloudflare token verified active; the remote target was confirmed as the dedicated `consulting-preview-db`. Wrangler reports `0020_admin_mfa_challenge_state.sql` as the only pending migration (0019 is already in the remote migration ledger). The audit's read-only guard passed. No D1 write or deployment occurred. Source review confirms 0020 adds `admin_mfa_challenges`, its expiry/user indexes, and nullable `last_factor_claim_id` / `used_by` columns. Existing SQLite tests apply 0019 then 0020 and exercise replay/single-use logic, but do not prove Cloudflare D1 batch behavior. Next: obtain explicit owner approval before applying 0020 to Preview; obtain separate approval before Preview deployment. Then run authenticated enrollment/login, sequential and concurrent replay, recovery-code single-use, reset/revocation and RBAC tests. Production remains untouched.
+
 
 
 ## 2026-11-27 — MFA migration compatibility test strengthened
