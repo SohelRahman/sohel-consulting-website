@@ -40,6 +40,8 @@ jobs:
         run: node scripts/test-cms-atomicity.mjs
       - name: Check Page Builder write atomicity contract
         run: node scripts/test-page-builder-atomicity.mjs
+      - name: Page Builder SQLite lifecycle and rollback tests
+        run: python3 scripts/test-page-builder-sqlite.py
       - name: Check bulk CMS initialization atomicity contract
         run: node scripts/test-cms-initialization-atomicity.mjs
       - name: Check bulk CMS initialization recovery paths
