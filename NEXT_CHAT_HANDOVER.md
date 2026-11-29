@@ -235,3 +235,7 @@ Added five competing SQLite transaction rounds to `scripts/test-admin-last-admin
 - The push-triggered Preview deployment workflow [#46230014931](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014931) was **skipped**. No deployment occurred from this diagnostic commit.
 - Authenticated Preview acceptance remains blocked pending a safe, verified test-account path. Next: inspect existing account/bootstrap design and implement a secure owner-controlled Preview-only onboarding path if needed; obtain explicit approval before creating or modifying any Admin account. Then run authenticated MFA enrollment/login, challenge expiry and replay (sequential/concurrent), recovery-code single-use, MFA reset/session revocation, role-boundary and CMS/Page Builder acceptance.
 - No Production operation, secret rotation, `main` update or PR merge occurred.
+
+## 2026-11-29 — Owner confirmed existing Preview Admin access
+
+The owner reports successful sign-in and use of the existing Preview Admin account. No additional Admin account is needed. Treat this as owner-reported access confirmation only; do not infer independent MFA/security acceptance from it. Remaining live acceptance: MFA state confirmation, challenge expiry and sequential/concurrent replay, recovery-code single-use, reset/session revocation, limited-user RBAC, CMS and Page Builder. Keep tests in Preview; do not request passwords, OTPs, recovery codes, cookies or secrets in chat. Destructive account/MFA changes require separate approval. Production remains untouched.
