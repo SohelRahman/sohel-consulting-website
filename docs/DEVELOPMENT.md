@@ -61,7 +61,7 @@ These checks cover JavaScript syntax and the repository's HTML/local-link/inline
 
 ## Documentation rule
 
-Any change to routes, database schema, secrets, environment configuration, user-facing behavior, deployment or testing must update the corresponding document and `CHANGELOG.md`.
+Every engineering transaction must review and update `README.md`, `docs/PROJECT_MASTER_STATUS.md`, `NEXT_CHAT_HANDOVER.md`, `DEVELOPMENT_STRATEGY_WBS.md`, `docs/TEST_REPORT.md`, and `docs/SECURITY_BASELINE.md`. Update affected technical documents, including this guide, `docs/ARCHITECTURE.md`, and `docs/MASTER_PROJECT_HISTORY.md`. Record changed components, exact tests and outcomes, CI URLs and commit SHAs when available, limitations, risks, and separate local, Preview, and Production evidence. Preserve dated historical checkpoints but mark superseded status clearly.
 
 
 ### CMS and Page Builder implementation status

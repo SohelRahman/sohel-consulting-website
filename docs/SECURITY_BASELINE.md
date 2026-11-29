@@ -1,3 +1,18 @@
+# Current security status — 2026-11-29
+
+## Current verified status — 2026-11-29
+
+Evidence baseline: repository commit `f894affb171a916dcb16104d4605fcb081e9bb34` on `current-focus-development`; development validation [run #46239914597](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46239914597) completed successfully for that commit.
+
+- **MFA implementation:** Worker code enforces MFA completion for administrator sessions, stores purpose/expiry/single-use challenge state, conditionally consumes TOTP/recovery factors and revokes sessions. Migrations 0019 and 0020 define this state. Preview migration 0020 was applied and verified by [run #46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492). The owner reported a successful fresh password-plus-authenticator sign-in on Preview; concurrent replay, recovery-code single-use, reset/revocation and limited-role RBAC acceptance remain open.
+- **Page Builder:** create/save/publish/delete and related CMS/version/audit writes use D1 batches. The local suite invokes actual Worker handlers against disposable Wrangler local D1 with repository migrations and asserts persistence, cleanup and failure rollback. It covers duplicate slugs, missing-page operations and immutable language. CI includes that suite.
+- **Evidence boundaries:** unit/source/mock tests, SQLite tests, Wrangler local D1 tests, GitHub CI and Preview checks are distinct evidence. The local D1 suite makes no remote calls. Public Preview HTTP/responsive smoke passed for four pages; this does not establish Page Builder browser acceptance. No Production acceptance is recorded.
+- **Known gaps:** Page Builder has no revision token or conflict response; concurrent valid writes can both succeed and the last D1 batch to commit remains. Limited-role Preview authorization/data isolation and Page Builder browser workflows are not accepted. Broader bilingual accessibility/browser checks and formal ASVS Level 2 assessment remain incomplete.
+
+Older pending statements below are historical checkpoints and are superseded only where this current evidence explicitly says so. Production, `main`, and PR merge remain outside this documentation transaction.
+
+---
+
 ## 2026-11-29 — Preview Worker deployed; public HTTP smoke checks passed
 
 Owner-approved deployment workflow [#46229080518](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229080518) succeeded for `current-focus-development`. Preview URL: https://current-focus-development.sohelrahman118.workers.dev. Worker version: `ad07475d-b6fc-4be4-ae44-d8794e605bb6`. Deployment verified the isolated Worker name and Preview D1 ID, passed source/MFA contract checks, retained the existing Preview MFA encryption and session-signing secrets without rotation, and deployed only the Preview Worker/static assets. Public HTTP smoke checks in [#46229130084](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229130084) passed for the home, Admin shell, Bangla home and quotation response pages; protected Admin API returned 401 unauthenticated; source, migration and Wrangler config paths returned 404; quotation privacy headers passed. Responsive Chromium browser smoke checks subsequently passed in the same workflow: at 390px and 1440px viewports, the English home, Bangla home, Admin shell and quotation-response page loaded with no horizontal overflow. Preview D1 migration 0020 is applied. Authenticated MFA enrollment/login, replay, recovery-code, reset/revocation and RBAC acceptance remain outstanding. Production, `main` and PR merge remain untouched.
@@ -10,7 +25,7 @@ Following explicit owner approval, workflow [#46228901492](https://github.com/So
 
 ## 2026-11-27 — MFA migration compatibility test strengthened
 
-The SQLite challenge test now builds its schema by applying the existing `migrations/0019_admin_mfa.sql` followed by `migrations/0020_admin_mfa_challenge_state.sql`, instead of manually creating simplified MFA tables. It asserts the added `last_factor_claim_id`, `used_by`, and challenge-consumption columns exist, then exercises challenge replay, factor single-use and reset/session-revocation transactions against that migrated schema. This improves migration-order coverage but is still SQLite validation, not a remote Cloudflare D1 migration rehearsal. CI for this latest change is pending. No Preview/Production migration or deployment was performed.
+At this 2026-11-27 checkpoint, the SQLite test applied migrations 0019 then 0020 and CI was pending. Later evidence: Preview migration 0020 was applied and verified in workflow #46228901492; development CI #46239914597 passed on f894aff. SQLite transaction checks remain distinct from remote D1 runtime acceptance.
 
 
 ## 2026-11-27 — MFA challenge and disable/reset hardening CI passed
@@ -24,7 +39,7 @@ The SQLite challenge test now builds its schema by applying the existing `migrat
 
 ## 2026-11-27 — MFA disable/reset atomicity hardening added
 
-A further source review found MFA disable previously consumed the TOTP counter or recovery code before the separate session-revocation/deletion batch. The route now updates the factor and assigns a unique `factorClaimId` in the same guarded batch sequence; session-version increment is permitted only when that exact claim marker is present, followed by recovery-code and credential deletion. Migration 0020 adds `last_factor_claim_id` and `used_by` columns for these claim markers. Added source assertions and SQLite transaction coverage. CI result is pending for this additional change. No remote migration or deployment has occurred.
+A further source review found MFA disable previously consumed the TOTP counter or recovery code before the separate session-revocation/deletion batch. The route now updates the factor and assigns a unique `factorClaimId` in the same guarded batch sequence; session-version increment is permitted only when that exact claim marker is present, followed by recovery-code and credential deletion. Migration 0020 adds `last_factor_claim_id` and `used_by` columns for these claim markers. Added source assertions and SQLite transaction coverage. This checkpoint preceded the successful validation and Preview migration recorded above; it is retained as historical context.
 
 
 ## 2026-11-27 — MFA single-use challenge CI validation passed
@@ -72,7 +87,7 @@ The isolated runtime's 11 non-zero route-level invocation CPU samples were 44–
 ## Authentication and password storage
 
 - Admin authentication, MFA and RBAC source controls/tests exist in the development branch.
-- User-confirmed authenticated Admin dashboard access on 2026-11-26 is recorded. This does not prove MFA enrollment, recovery-code single use, throttling or all session behaviors.
+- The owner reported a successful fresh Preview password-plus-authenticator sign-in on 2026-11-29. This supports that account’s login journey only; it does not prove concurrent replay resistance, recovery-code single use, reset/revocation or limited-role RBAC.
 - `docs/PASSWORD_STORAGE_DESIGN_ASSESSMENT.md` records PBKDF2-HMAC-SHA-256 with a 16-byte salt, 32-byte derived value and 100,000 iterations as a temporary compatibility configuration. The assessment states this is below the cited OWASP recommendation and is not an approved Production baseline.
 - A server-side pepper is supplementary and does not compensate for an unsuitable password KDF.
 - The isolated Argon2id WASM prototype is not integrated into application authentication and is not approved for integration. See `docs/ARGON2ID_WASM_SECURITY_REVIEW.md` and `docs/ARGON2ID_BUILD_PROVENANCE.md`.
@@ -169,7 +184,7 @@ Development validation [#46225452389](https://github.com/SohelRahman/sohel-consu
 - The workflow verified the dedicated Preview D1 identity (Production D1 excluded), found no pending migrations, and confirmed the `admin_users`, `audit_logs` and `rate_limits` tables exist.
 - The aggregate Admin account count is **1**. The diagnostic did not read or disclose account identifiers or personal data, and performed zero database writes. It cannot determine whether that account is designated for testing; do not treat its existence as proof of a dedicated test Admin.
 - The push-triggered Preview deployment workflow [#46230014931](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014931) was **skipped**. No deployment occurred from this diagnostic commit.
-- Authenticated Preview acceptance remains blocked pending a safe, verified test-account path. Next: inspect existing account/bootstrap design and implement a secure owner-controlled Preview-only onboarding path if needed; obtain explicit approval before creating or modifying any Admin account. Then run authenticated MFA enrollment/login, challenge expiry and replay (sequential/concurrent), recovery-code single-use, MFA reset/session revocation, role-boundary and CMS/Page Builder acceptance.
+- Superseded by the 2026-11-29 owner report confirming access to the existing Preview Admin and one fresh MFA login. Do not create another account. Remaining acceptance: challenge expiry and sequential/concurrent replay, recovery-code single-use, MFA reset/session revocation, limited-role RBAC/data isolation, and CMS/Page Builder authorization and browser workflows. Any account, role, recovery-code, reset or database mutation remains subject to explicit approval.
 - No Production operation, secret rotation, `main` update or PR merge occurred.
 
 ## 2026-11-29 — Preview Admin access checkpoint

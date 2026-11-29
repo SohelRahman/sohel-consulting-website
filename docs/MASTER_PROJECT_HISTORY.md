@@ -423,3 +423,14 @@ Custom Page Builder create, update and delete operations previously committed th
 The source-contract test is included in CI; runtime D1 failure-injection and concurrent-editor tests remain separate. No Preview deployment, D1 migration, Production change, main update or branch reconciliation is part of this work.
 
 - Added a 400-field cap to Page Builder structure saves to stay below D1's documented approximate 5,000-binding per-Worker-invocation limit while retaining a single atomic batch.
+
+
+## 2026-11-29 — Documentation reconciliation baseline at f894aff
+
+This current-state entry supersedes older pending-at-checkpoint statements only for the evidence below; those entries remain as historical records. At commit `f894affb171a916dcb16104d4605fcb081e9bb34`, development validation [#46239914597](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46239914597) passed.
+
+- MFA implementation includes migrations 0019 and 0020. Preview migration 0020 application was verified by [#46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492). The owner reported one successful fresh Preview password-plus-authenticator sign-in. This does not establish replay resistance, recovery-code single-use, reset/revocation, or limited-user RBAC acceptance.
+- Page Builder create/update/publish/delete related writes are batched. The actual Worker handlers are exercised against disposable local Wrangler D1 using the repository migration chain. Assertions cover persistence, CMS/version/audit cleanup, injected-failure rollback, duplicate slugs, missing rows, immutable language and concurrent updates.
+- Local runtime evidence and CI do not equal Preview acceptance. Preview public HTTP/responsive smoke covers four pages; Page Builder browser workflow and limited-role/data-isolation acceptance remain open. No Production acceptance is recorded.
+- Page Builder has no optimistic revision token or conflict response. Both valid concurrent edits may succeed; the last committed batch is reflected. Do not document an intended conflict policy that the Worker does not implement.
+- Broader browser/accessibility acceptance and formal ASVS Level 2 assessment remain incomplete.

@@ -1,3 +1,18 @@
+# Current test and acceptance status — 2026-11-29
+
+## Current verified status — 2026-11-29
+
+Evidence baseline: repository commit `f894affb171a916dcb16104d4605fcb081e9bb34` on `current-focus-development`; development validation [run #46239914597](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46239914597) completed successfully for that commit.
+
+- **MFA implementation:** Worker code enforces MFA completion for administrator sessions, stores purpose/expiry/single-use challenge state, conditionally consumes TOTP/recovery factors and revokes sessions. Migrations 0019 and 0020 define this state. Preview migration 0020 was applied and verified by [run #46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492). The owner reported a successful fresh password-plus-authenticator sign-in on Preview; concurrent replay, recovery-code single-use, reset/revocation and limited-role RBAC acceptance remain open.
+- **Page Builder:** create/save/publish/delete and related CMS/version/audit writes use D1 batches. The local suite invokes actual Worker handlers against disposable Wrangler local D1 with repository migrations and asserts persistence, cleanup and failure rollback. It covers duplicate slugs, missing-page operations and immutable language. CI includes that suite.
+- **Evidence boundaries:** unit/source/mock tests, SQLite tests, Wrangler local D1 tests, GitHub CI and Preview checks are distinct evidence. The local D1 suite makes no remote calls. Public Preview HTTP/responsive smoke passed for four pages; this does not establish Page Builder browser acceptance. No Production acceptance is recorded.
+- **Known gaps:** Page Builder has no revision token or conflict response; concurrent valid writes can both succeed and the last D1 batch to commit remains. Limited-role Preview authorization/data isolation and Page Builder browser workflows are not accepted. Broader bilingual accessibility/browser checks and formal ASVS Level 2 assessment remain incomplete.
+
+Older pending statements below are historical checkpoints and are superseded only where this current evidence explicitly says so. Production, `main`, and PR merge remain outside this documentation transaction.
+
+---
+
 ## 2026-11-29 — Preview Worker deployed; public HTTP smoke checks passed
 
 Owner-approved deployment workflow [#46229080518](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229080518) succeeded for `current-focus-development`. Preview URL: https://current-focus-development.sohelrahman118.workers.dev. Worker version: `ad07475d-b6fc-4be4-ae44-d8794e605bb6`. Deployment verified the isolated Worker name and Preview D1 ID, passed source/MFA contract checks, retained the existing Preview MFA encryption and session-signing secrets without rotation, and deployed only the Preview Worker/static assets. Public HTTP smoke checks in [#46229130084](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229130084) passed for the home, Admin shell, Bangla home and quotation response pages; protected Admin API returned 401 unauthenticated; source, migration and Wrangler config paths returned 404; quotation privacy headers passed. Responsive Chromium browser smoke checks subsequently passed in the same workflow: at 390px and 1440px viewports, the English home, Bangla home, Admin shell and quotation-response page loaded with no horizontal overflow. Preview D1 migration 0020 is applied. Authenticated MFA enrollment/login, replay, recovery-code, reset/revocation and RBAC acceptance remain outstanding. Production, `main` and PR merge remain untouched.
@@ -84,7 +99,7 @@ Runtime #45879657641 is a test PASS for its isolated runtime and cleanup scope. 
 **Branch:** `current-focus-development`  
 **Evidence rule:** A test is passed only for the scope and run stated. Source tests do not prove live workflow acceptance.
 
-## Latest verified run: Isolated Argon2id Cloudflare runtime — PASS
+## Historical verified run: Isolated Argon2id Cloudflare runtime — PASS (recorded 2026-11-27)
 
 - Workflow [#45879657641](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/45879657641), run number 67.
 - Commit: `275c122fd11019670823902e4e41a1e9bde86543`.
@@ -118,15 +133,15 @@ These are small samples from one disposable Worker run. They are not a stable pe
 
 | Area | Current evidence | Status |
 |---|---|---|
-| JS syntax/source validation | Automated checks exist; latest run pending review | Partial |
+| JS syntax/source validation | Development CI #46239914597 passed at f894aff | Passed for that commit |
 | Public EN/BN page smoke | Prior HTTP and responsive smoke passed | Partial |
 | Admin login entry state | Unauthenticated browser checks passed | Partial |
 | Authenticated Admin dashboard | User confirmed access on 2026-11-26 | Access confirmed only |
-| MFA enrollment and fresh MFA login | No complete independent runtime evidence recorded | Not tested |
-| Recovery code single use | No complete independent runtime evidence recorded | Not tested |
-| RBAC direct API allow/deny | Source review exists; limited-role runtime tests pending | Not tested |
+| MFA enrollment and fresh MFA login | Owner reported a successful fresh Preview password-plus-authenticator sign-in; not independently observed | Owner-reported Preview journey |
+| Recovery code single use | Automated source/SQLite checks; live Preview single-use remains open | Partial |
+| RBAC direct API allow/deny | Worker handler/contract tests pass in CI; limited-role Preview acceptance remains open | Partial |
 | CMS concurrency and stale-write 409 | Source implementation exists; two-session Preview acceptance pending | Not tested |
-| Page Builder | Source exists; full runtime acceptance pending | Not tested |
+| Page Builder | Actual Worker/local D1 lifecycle, persistence and injected rollback tests pass locally and in CI; Preview/browser acceptance remains open | Local and CI passed; Preview incomplete |
 | Cloudinary upload/media inventory | End-to-end acceptance pending | Not tested |
 | Courses, pricing and registration | End-to-end acceptance pending | Not tested |
 | Inquiry, quotation and enrollment | End-to-end acceptance pending | Not tested |
