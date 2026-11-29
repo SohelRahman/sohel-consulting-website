@@ -843,3 +843,10 @@ Development validation [#46225452389](https://github.com/SohelRahman/sohel-consu
 - The push-triggered Preview deployment workflow [#46230014931](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014931) was **skipped**. No deployment occurred from this diagnostic commit.
 - Authenticated Preview acceptance remains blocked pending a safe, verified test-account path. Next: inspect existing account/bootstrap design and implement a secure owner-controlled Preview-only onboarding path if needed; obtain explicit approval before creating or modifying any Admin account. Then run authenticated MFA enrollment/login, challenge expiry and replay (sequential/concurrent), recovery-code single-use, MFA reset/session revocation, role-boundary and CMS/Page Builder acceptance.
 - No Production operation, secret rotation, `main` update or PR merge occurred.
+
+## 2026-11-29 — Existing Preview Admin access confirmed by owner
+
+- The owner reports that they can successfully sign in to the existing Preview Admin account and use it. This clears the account-access prerequisite; creating another Admin account is unnecessary and remains out of scope.
+- This is owner-reported evidence of successful account access. It does **not** independently verify the MFA enrollment state, challenge expiry, sequential/concurrent replay resistance, recovery-code single-use, MFA reset/session revocation, limited-user RBAC, CMS or Page Builder runtime behavior.
+- Preview migration 0020 and Preview deployment are already complete under the prior explicit approvals. Production remains untouched; no PR merge or `main` update is authorized.
+- Next acceptance sequence: (1) confirm MFA enrollment is active without sharing any secret/code; (2) execute safe read-only Admin dashboard checks; (3) run the remaining controlled security and role-boundary tests using a separate, approved test identity or non-destructive harness. Do not reset MFA, consume recovery codes, alter roles, disable accounts, or create users without a separate explicit approval.
