@@ -1,5 +1,12 @@
 # Current test and acceptance status — 2026-11-29
 
+## MFA/RBAC preflight — 2026-11-29 (local source/test review; Preview acceptance not run)
+
+Reviewed `src/worker.js`, MFA migrations `0019`/`0020`, current test scripts and the acceptance plan at local commit `669a685085cd4ed5a31b6c5a5732b61ffbe0ce0b` on `current-focus-development`. The implementation uses signed five-minute purpose-bound challenges, persistent nonce state, conditional D1 batch claims for a challenge plus TOTP counter or recovery code, password-plus-factor MFA reset, `session_version` revocation, role permission gates, and separate audit inserts. `pages.manage` satisfies the matching `.view` gate; RBAC 403s and challenges rejected by the early challenge reader do not create audit rows.
+
+Local checks passed: Worker/shared-JS syntax, site validation (29 HTML files), 14 workflow Node test scripts, and four SQLite Python scripts under Python 3.13.17. `scripts/test-admin-api-auth.mjs` passed 66 scenarios using mocked D1; `scripts/test-admin-mfa-challenge.py` passed its SQLite migration/model assertions. `scripts/test-page-builder-d1.mjs` could not start because Wrangler is unavailable; its runner reported cleanup of the disposable temp D1 directory. No MFA Worker-handler/local-D1 suite exists. No Preview/Production resource was accessed or changed; no authenticated Preview acceptance or current-commit CI was run. Existing CI #46241124254 applies to the earlier `9df5a9f` baseline only.
+
+Next priority: add and verify an actual MFA Worker/local-D1 integration suite using `wrangler.test.toml` and temporary local persistence when Wrangler is available; then conduct only the explicitly approved, version-pinned Preview preflight/acceptance.
 ## Current verified status — 2026-11-29
 
 Evidence baseline: repository commit `9df5a9feb7ed758963062dd5b686e915ee2f9749` on `current-focus-development`; development validation [run #46241124254](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46241124254) completed successfully for that commit.
@@ -415,3 +422,22 @@ Follow-up review found the authenticated Worker test mock did not recognize the 
 `node scripts/test-page-builder-d1.mjs` passed locally using Wrangler 4.169.0, the actual Worker handlers, and the complete 0001–0020 migration chain applied to a fresh local D1 database. The suite verified create/save/publish/delete persistence, CMS/version/audit cleanup, rollback after injected create and delete failures, duplicate-slug rejection, missing-page update/delete, language immutability, and two concurrent saves. Both concurrent saves succeeded and the final D1 row contained one complete submitted edit, matching the existing handler behavior (no Page Builder revision token/conflict response).
 
 Isolation evidence: Wrangler printed `Resource location: local`; all D1 calls passed `--local` with `wrangler.test.toml`, whose binding uses the test-only ID `00000000-0000-0000-0000-000000000001`; Worker and D1 CLI child environments blank Cloudflare API credentials. The test stopped Wrangler and removed its unique OS-temp persistence directory and seed/trigger files. Development validation [#46239504088](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46239504088) passed on implementation commit `9b2ebf921b274a6ae98b451d6babe1c05bea3890`. This is local Worker/D1 evidence only. No Preview/Production mutation or live acceptance is claimed.
+
+## 2026-11-29 — Local MFA/RBAC preflight command results
+
+All commands below were run on local `current-focus-development` HEAD `669a685085cd4ed5a31b6c5a5732b61ffbe0ce0b`; no remote resources were accessed.
+
+Passed:
+
+- `Get-Content src/worker.js -Raw | node --input-type=module --check`
+- `node --check assets/site.js`
+- `node scripts/validate-site.mjs` — 29 HTML files, links and inline JavaScript passed.
+- Node workflow tests: `scripts/test-rbac-contract.mjs`, `scripts/test-admin-api-auth.mjs` (66 scenarios), `scripts/test-page-builder-worker.mjs`, `scripts/test-cms-atomicity.mjs`, `scripts/test-page-builder-atomicity.mjs`, `scripts/test-cms-initialization-atomicity.mjs`, `scripts/test-cms-initialization-recovery.mjs`, `scripts/test-cms-revision-contract.mjs`, `scripts/test-password-hash.mjs`, `scripts/test-admin-mfa.mjs`, `scripts/test-course-pricing.mjs`, `scripts/test-registration-workflow.mjs`, and `scripts/test-quotation-response.mjs`.
+- Four Python 3.13.17 SQLite tests: `scripts/test-admin-last-admin-sqlite.py`, `scripts/test-page-builder-sqlite.py`, `scripts/test-cms-revision-sqlite.py`, and `scripts/test-admin-mfa-challenge.py`.
+- Documentation consistency: all six status documents contain the preflight baseline; relevant technical files are listed in the transaction diff; `git diff --check` passed after the updates.
+
+Unavailable, not passed:
+
+- `node scripts/test-page-builder-d1.mjs` exited 1 because Wrangler is not installed/available (`'wrangler' is not recognized`). Its cleanup output confirmed the temporary `sohel-page-builder-d1-*` directory and disposable local D1 state were removed. Thus actual Wrangler Worker/local-D1 Page Builder coverage and actual Worker/local-D1 MFA coverage were not run here.
+- Full GitHub Actions CI was not run for this local commit. Existing baseline CI #46241124254 passed for the earlier commit `9df5a9feb7ed758963062dd5b686e915ee2f9749`; it does not validate this HEAD.
+- No Preview acceptance, Preview database operation, Worker deployment, or Production operation was performed.

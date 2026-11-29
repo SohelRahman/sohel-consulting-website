@@ -1,5 +1,11 @@
 # Preview MFA and RBAC acceptance plan
 
+## Local source preflight — 2026-11-29
+
+Rechecked this plan against `src/worker.js`, migrations 0019/0020, tests, `wrangler.test.toml` and the development validation workflow at local commit `669a685085cd4ed5a31b6c5a5732b61ffbe0ce0b`. The plan's sequential/concurrent replay status expectations match the implementation: an already-consumed challenge fails in `readMfaChallenge()` with 401 before audit; if two requests pass that read, the conditional D1 batch allows one claim and the losing batch returns 409 and writes `admin_mfa_verification_failed`. Recovery use is conditionally one-time; reset requires a full session, password, and fresh TOTP or recovery proof, then atomically advances `session_version` and deletes MFA/recovery state. Audit writes follow the mutation batch, so absent audit after committed state requires stopping rather than retrying.
+
+Coverage boundary: `test-admin-mfa.mjs` covers crypto and source contracts; `test-admin-mfa-challenge.py` applies migrations to in-memory SQLite and covers sequential challenge/factor claims and reset models, but does not exercise simultaneous requests or Worker handlers. `test-admin-api-auth.mjs` exercises 66 actual Worker-handler scenarios with mocked D1, including RBAC/session paths, but has no MFA route cases. The current actual Worker/local-D1 runner is Page Builder-specific. A future local MFA suite can reuse the sentinel-only `wrangler.test.toml`, temporary `--persist-to` directory and synthetic D1 rows; do not reuse these fixtures against remote bindings. Local Python 3.13.17 ran the MFA SQLite script successfully. The Page Builder Wrangler/D1 runner was attempted but could not launch because Wrangler is absent; it reported cleanup of its temporary directory. No Preview or Production test was run.
+
 **Status:** Preparation only. No Preview account, D1 row, secret, Worker, or deployment was changed for this plan.
 **Repository baseline inspected:** `current-focus-development` at `9df5a9feb7ed758963062dd5b686e915ee2f9749`.
 **Source of truth:** `src/worker.js`, migrations `0009`, `0019`, `0020`, current tests, and guarded Preview workflows.

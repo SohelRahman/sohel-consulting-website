@@ -47,6 +47,12 @@ A follow-up read-only source review of `src/worker.js` found that signed MFA cha
 This finding was remediated by the source and migration `0020_admin_mfa_challenge_state.sql`, which persist nonce purpose/expiry/consumption state and condition factor updates on the same consumption claim. Automated source and SQLite model tests exist. Actual Preview sequential/concurrent replay tests remain required; see `PREVIEW_MFA_RBAC_ACCEPTANCE_PLAN.md`.
 # Administrator Authentication and MFA Security Assessment
 
+## 2026-11-29 — Current source and test coverage preflight
+
+At local `current-focus-development` commit `669a685085cd4ed5a31b6c5a5732b61ffbe0ce0b`, source review confirms migrations 0019/0020 and the challenge, factor-consumption and reset guards are present. `scripts/test-admin-mfa.mjs` passes cryptographic and source-contract checks; `scripts/test-admin-mfa-challenge.py` passes a migrated in-memory SQLite model; `scripts/test-admin-api-auth.mjs` passes 66 actual Worker-handler scenarios with mocked D1; `scripts/test-rbac-contract.mjs` passes permission mapping and fail-closed source contracts.
+
+Remaining test gaps: no MFA handler suite against actual local Wrangler D1; no concurrent HTTP challenge replay test; no direct persistence/audit assertion for MFA handlers; no authenticated Preview replay/recovery/reset/RBAC acceptance. Existing RBAC denial and early-invalid-challenge paths do not emit audit records by implementation. These are coverage/policy limitations, not claims of Preview failure or acceptance. No remote resource was accessed for this preflight.
+
 > **Historical snapshot notice (2026-11-26):** The assessment below was written against commit `f4cadf992879052d9ee8fd76cf143613c4361610` on 2026-11-23, before MFA implementation. Its statements that MFA is missing and its proposed implementation steps are historical, not the current source state. The development branch now contains TOTP MFA, encrypted credential storage, restricted challenge sessions, recovery codes, replay prevention, and automated source/cryptographic tests. See the current status and acceptance record at the beginning of this document. Authenticated Preview acceptance remains outstanding. See the current status section above; the older snapshots below remain historical evidence.
 
 **Assessment date:** 2026-11-23  

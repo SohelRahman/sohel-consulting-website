@@ -29,6 +29,10 @@ Do not run migration or deployment commands against Production while developing.
 
 ## Validation commands
 
+The MFA challenge SQLite model can be run with `python3 scripts/test-admin-mfa-challenge.py`. On Windows, the Python Store aliases may be inaccessible even when a supported Python runtime is installed; invoke that runtime's `python.exe` directly. The 2026-11-29 local preflight used Python 3.13.17. This script is a SQLite model only and is not a Worker/D1 integration test.
+
+The Page Builder actual Worker/local-D1 runner is `node scripts/test-page-builder-d1.mjs`; it requires Wrangler. It uses `wrangler.test.toml`, a temporary local D1 persistence directory, clears Cloudflare API token/account environment values for child processes, and reports cleanup. It does not cover MFA lifecycle routes. Do not substitute Preview or Production bindings when the local CLI is unavailable.
+
 The current GitHub Actions workflow also runs authenticated handler tests, source-contract tests, SQLite tests, and the Page Builder actual Worker/local D1 integration suite. The core syntax/site checks are:
 
 ```sh
