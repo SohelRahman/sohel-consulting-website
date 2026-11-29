@@ -287,3 +287,9 @@ CI identified that the new DELETE self-account test did not reach the route's se
 **Procedure/result:** owner signed out, initiated a fresh sign-in, observed password acceptance and the second-factor verification screen, submitted a fresh authenticator code, and successfully entered the Admin dashboard. **Result: PASS (owner-observed end-to-end login).** An earlier attempt displayed an invalid/expired challenge message; the fresh sign-in and fresh code succeeded. No OTP or other authentication secret was shared or recorded.
 
 **Evidence boundary:** this is manual owner acceptance for a normal MFA login path. It does not establish challenge replay resistance under sequential/concurrent requests, expiry edge cases, recovery-code single-use, MFA reset/session revocation, role-boundary enforcement, or ASVS Level 2 completion. Those tests remain open.
+
+## 2026-11-29 — Page Builder and Media Library RBAC integration tests passed
+
+Added actual Worker-handler tests proving: (1) `pages.view` can read `/api/admin/pages` but cannot create pages; (2) `pages.manage` passes RBAC and reaches page validation; (3) `media.view` can read `/api/admin/media` but cannot upload or delete; and (4) `media.manage` passes RBAC and reaches the Cloudinary configuration check. Validation [#46231129170](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46231129170) passed all 22 workflow steps, including RBAC contract and authenticated Admin API integration tests, for commit `3cd73f527678772ab2764952d1f534dbfa8eaaa1`.
+
+**Limitations:** mocked D1 and synthetic signed sessions; no remote Preview D1/API mutation or real limited-user account was used. Live Preview role acceptance and the remaining security matrix remain open.
