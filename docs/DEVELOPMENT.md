@@ -77,3 +77,8 @@ node scripts/test-page-builder-d1.mjs
 It uses `wrangler.test.toml`, applies repository migrations to a fresh local D1 database, exercises actual Worker handlers, and removes the per-run temporary state. Do not replace this runtime suite with the existing mock or SQLite-model tests. The test runs with explicit `--local` flags and makes no Preview/Production calls. Local results are not Preview acceptance. Page Builder concurrent edits currently have no revision-token conflict response; both can succeed, with the last D1 batch to commit retained.
 
 Preview and Production remain separate environments. Do not run migrations or deployment commands against either as part of local development; any remote operation follows its own authorization and target-verification requirements.
+
+
+## Preview MFA/RBAC acceptance
+
+Automated MFA cryptographic/source checks, SQLite transaction models and mocked-D1 Admin API tests are not live Preview acceptance. Use [the Preview MFA/RBAC acceptance plan](PREVIEW_MFA_RBAC_ACCEPTANCE_PLAN.md) for target verification, approvals, fixture handling, redaction, test order and cleanup. Do not mutate Preview or dispatch deployment/migration workflows without explicit target-specific approval; Production is excluded.

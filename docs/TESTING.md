@@ -573,54 +573,22 @@ The current development branch contains these relevant workflows:
 - `.github/workflows/audit-preview-d1-migrations.yml` — manually dispatched, read-only Preview migration listing. It verifies the configured Preview D1 ID against the expected Preview ID and excludes the known Production ID.
 - `.github/workflows/migrate-preview-d1.yml` — manually dispatched Preview migration workflow. It has a development-branch guard, verifies the exact Preview D1 ID, lists migrations before and after applying, and targets only the `PREVIEW_DB` binding.
 - `.github/workflows/deploy-cloudflare.yml` — Production deployment workflow, guarded to `main` and the `production` environment. It must not be used for this Preview rollout.
-- No dedicated Preview Worker deployment workflow is present in the repository tree at this review. The Preview Worker deployment method and its exact target must therefore be verified separately before deployment; do not substitute the Production workflow or guess a Wrangler command.
+- `.github/workflows/deploy-cloudflare-preview.yml` — guarded Preview deployment on `current-focus-development`. Push deployment runs only when the commit message contains `[deploy-preview]`; the workflow may also be manually dispatched. It verifies Preview Worker/D1 identity and deploys, so do not add that marker or dispatch it during acceptance preparation.
 
-The correct first operational step, after explicit approval, is to run the read-only Preview migration audit and inspect its full output. Only then may the separate migration workflow be considered. Migration approval does not imply deployment approval.
+For an acceptance plan, the first runtime prerequisite is a fresh read-only Preview migration audit plus read-only deployed Worker/version verification. The last verified migration run is historical. Never run the migration or deployment workflows as part of this plan. If a migration or deployment is needed, obtain separate explicit approval for that exact operation and target.
 
 
-## Administrator MFA acceptance tests — planned, not yet implemented
+## Administrator MFA and RBAC Preview acceptance — prepared, not executed
 
-The current Admin login is password-only. Do not mark MFA tests as passed until the feature and its test suite exist. After implementation, verify:
+MFA and RBAC are implemented in the Worker. Current automated coverage includes <code>node scripts/test-admin-mfa.mjs</code>, <code>python3 scripts/test-admin-mfa-challenge.py</code>, <code>node scripts/test-admin-api-auth.mjs</code> and <code>node scripts/test-rbac-contract.mjs</code>. These are cryptographic/source-contract, SQLite-model, mocked-D1 handler and permission-contract tests; they are not live Preview acceptance.
 
-- [ ] Password-only login cannot access protected Admin routes.
-- [ ] First-time enrollment requires password authentication and confirmation of a valid TOTP code.
-- [ ] TOTP seed encryption at rest; no plaintext seed in API responses, D1 values, logs or audit details.
-- [ ] RFC 6238 test vectors, six-digit formatting, 30-second time step and narrow clock-skew handling.
-- [ ] A TOTP time-step counter cannot be accepted twice, including concurrent requests.
-- [ ] Expired, malformed, replayed and wrong-purpose challenge cookies are rejected.
-- [ ] One-time recovery codes are hashed at rest and atomically consumed once.
-- [ ] MFA disable/reset requires fresh verification and revokes prior sessions.
-- [ ] Password and MFA rate limits are independently enforced with generic errors.
-- [ ] Challenge cookies and full-session cookies have the required Secure, HttpOnly, SameSite and path attributes.
-- [ ] Admin and permission-limited User accounts complete the required MFA flow.
-- [ ] English and Bangla login, enrollment, challenge and recovery messages are accessible and usable.
-- [ ] Preview end-to-end tests cover setup, login, logout, recovery, revocation and failure cases on the exact deployed commit.
+Preview migration 0020 was applied in workflow [#46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492). The configured target is Worker <code>current-focus-development</code> and D1 <code>consulting-preview-db</code> (<code>e0317397-77cb-4f36-9d19-2594ff75b0c2</code>). A fresh read-only migration audit and deployed Worker SHA/version verification are required before a runtime run. The last recorded deployment is [#46229080518](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229080518) at source SHA <code>0afb5c7df5335a006677963b5737e3e1c0a1ed19</code>; do not assume that is the current version.
 
-See [Administrator Authentication and MFA Security Assessment](ADMIN_AUTH_MFA_SECURITY_ASSESSMENT.md) for the design and security requirements.
+Use [Preview MFA and RBAC acceptance plan](PREVIEW_MFA_RBAC_ACCEPTANCE_PLAN.md) for the ordered test matrix, disposable example.invalid identities, response redaction, audit checks, deterministic cleanup and stop/rollback rules. It covers sequential/concurrent challenge replay, recovery-code single-use, MFA reset/session revocation, view/manage/Admin-only RBAC, audit-log correctness, and cleanup.
 
-## Administrator MFA implementation tests
+Execution requires explicit owner approval for the test window/operator, synthetic-account creation/enrollment/factor consumption/reset, exact fixture-row cleanup, and read-only target inspections. Preview deployment, migration, secrets or configuration require separate approval. Do not use a real account as a test fixture, change production data, expose passwords/OTPs/recovery codes, or claim acceptance from CI/source tests. No Preview mutation or deployment occurred during preparation.
 
-Development CI now runs `node scripts/test-admin-mfa.mjs`. It covers RFC-compatible TOTP vectors, current-step verification, replay rejection, malformed-code rejection, random secret format, AES-GCM encryption/decryption with account-bound associated data, and recovery-code hashing/salting. The same script checks key source-level security invariants and migration structure. These are unit/source-contract checks, not Preview runtime acceptance.
-
-Preview acceptance remains pending:
-- [ ] Add a unique 32-byte base64url `MFA_ENCRYPTION_KEY` to the development Preview runtime secrets.
-- [ ] Apply migration `0019_admin_mfa.sql` to the Preview D1 database only after explicit approval and verify both new tables/indexes.
-- [ ] Deploy the exact approved development commit to Preview only after the key and migration are ready.
-- [ ] Verify password-only login never receives an Admin session and old password-only sessions are rejected.
-- [ ] Complete first-login enrollment in an authenticator app and save the one-time recovery codes.
-- [ ] Sign out and verify a new login requires a fresh TOTP code.
-- [ ] Verify a recovery code works once and is rejected on reuse.
-- [ ] Verify a TOTP time-step code cannot be replayed.
-- [ ] Verify wrong/expired challenge cookies and cross-origin requests are rejected.
-- [ ] Verify MFA reset requires current password plus fresh TOTP/recovery code and forces re-enrollment.
-- [ ] Verify both Admin and permission-limited User accounts and bilingual instructions.
-- [ ] Record exact Preview deployment SHA, browser/device and test evidence.
-
-Never mark MFA as Preview-verified based only on CI success. Production remains out of scope.
-
-- [ ] Confirm failed enrollment, login verification and MFA reset attempts are audited without storing the submitted code.
-- [ ] Confirm both IP-keyed and account-keyed throttles apply to enrollment, verification and reset endpoints.
-
+**Known acceptance boundaries:** Current RBAC 403 responses are not audited; audit writes are separate from some state batches. Shared IP throttles limit MFA verify attempts to five per 15 minutes and reset attempts to three; stop on 429 and do not alter the limits. Preserve test audit rows; only exact test accounts and account-scoped throttles are eligible for approved cleanup.
 
 ## Bulk CMS initialization recovery checks
 

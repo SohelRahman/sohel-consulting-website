@@ -1,8 +1,16 @@
+# Current MFA assessment — 2026-11-29
+
+MFA is implemented in <code>src/worker.js</code> with encrypted TOTP credentials, purpose-bound five-minute challenges, one-time challenge consumption, salted recovery-code hashes, rate limits, and <code>session_version</code> revocation. Migrations 0019 and 0020 define credential, recovery, challenge and factor-claim state. Preview migration application is recorded in workflow [#46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492). A successful owner-reported MFA login does not establish replay, recovery reuse, reset, session invalidation or RBAC acceptance.
+
+The dated 2026-11-27 challenge-replay finding below describes the pre-0020 implementation and is remediated in current source; it is retained as historical review evidence. Current Preview acceptance is **not executed**. Read [the controlled acceptance plan](PREVIEW_MFA_RBAC_ACCEPTANCE_PLAN.md) before any runtime test. No Preview account/database change or deployment is authorized by this document.
+
+---
+
 
 
 ## 2026-11-27 — MFA migration compatibility test strengthened
 
-The SQLite challenge test now builds its schema by applying the existing `migrations/0019_admin_mfa.sql` followed by `migrations/0020_admin_mfa_challenge_state.sql`, instead of manually creating simplified MFA tables. It asserts the added `last_factor_claim_id`, `used_by`, and challenge-consumption columns exist, then exercises challenge replay, factor single-use and reset/session-revocation transactions against that migrated schema. This improves migration-order coverage but is still SQLite validation, not a remote Cloudflare D1 migration rehearsal. CI for this latest change is pending. No Preview/Production migration or deployment was performed.
+The SQLite challenge test now builds its schema by applying the existing `migrations/0019_admin_mfa.sql` followed by `migrations/0020_admin_mfa_challenge_state.sql`, instead of manually creating simplified MFA tables. It asserts the added `last_factor_claim_id`, `used_by`, and challenge-consumption columns exist, then exercises challenge replay, factor single-use and reset/session-revocation transactions against that migrated schema. At this 2026-11-27 checkpoint, this was SQLite validation and CI was pending. Later evidence: development CI #46241124254 passed on baseline 9df5a9f; Preview migration 0020 was applied in #46228901492. Neither establishes authenticated Preview replay acceptance.
 
 
 ## 2026-11-27 — MFA challenge and disable/reset hardening CI passed
@@ -16,7 +24,7 @@ The SQLite challenge test now builds its schema by applying the existing `migrat
 
 ## 2026-11-27 — MFA disable/reset atomicity hardening added
 
-A further source review found MFA disable previously consumed the TOTP counter or recovery code before the separate session-revocation/deletion batch. The route now updates the factor and assigns a unique `factorClaimId` in the same guarded batch sequence; session-version increment is permitted only when that exact claim marker is present, followed by recovery-code and credential deletion. Migration 0020 adds `last_factor_claim_id` and `used_by` columns for these claim markers. Added source assertions and SQLite transaction coverage. CI result is pending for this additional change. No remote migration or deployment has occurred.
+A further source review found MFA disable previously consumed the TOTP counter or recovery code before the separate session-revocation/deletion batch. The route now updates the factor and assigns a unique `factorClaimId` in the same guarded batch sequence; session-version increment is permitted only when that exact claim marker is present, followed by recovery-code and credential deletion. Migration 0020 adds `last_factor_claim_id` and `used_by` columns for these claim markers. Added source assertions and SQLite transaction coverage at this historical checkpoint; later CI and Preview migration evidence is recorded above.
 
 
 ## 2026-11-27 — MFA single-use challenge CI validation passed
@@ -29,17 +37,17 @@ A further source review found MFA disable previously consumed the TOTP counter o
 
 Migration `0020_admin_mfa_challenge_state.sql` persists challenge nonce, user, purpose, expiry, and consumption state. The Worker validates persisted unconsumed challenge state and claims the nonce in a D1 batch; the factor update is conditioned on that same unique claim. TOTP counter and recovery-code consumption are therefore coupled to the one-time challenge claim. Enrollment confirmation also claims the challenge in the same batch as MFA credential activation and recovery-code insertion.
 
-Source and SQLite transaction tests have been added, but CI is pending and no authenticated D1 runtime replay test has been run. Migration 0020 has not been applied remotely. Do not mark MFA acceptance complete until the exact deployed Preview commit passes sequential and concurrent replay tests after explicit migration/deployment authorization.
-## 2026-11-27 — Source review finding: MFA challenge replay is not prevented
+At the time of this 2026-11-27 note, CI and remote migration were still pending. Current source-contract/SQLite CI and historical Preview migration 0020 evidence are recorded at the beginning of this document. Authenticated Preview replay remains untested; follow the controlled plan and require exact deployed-version parity plus explicit approval before execution.
+## 2026-11-27 — Historical source review finding: MFA challenge replay was not prevented (remediated by migration 0020)
 
 A follow-up read-only source review of `src/worker.js` found that signed MFA challenges include a random nonce and a five-minute expiry, but `readMfaChallenge()` validates the signature, purpose, expiry and current account/session version without checking whether that nonce has already been consumed. After a successful `POST /api/admin/mfa/verify`, the route issues a full session using the same `session_version` and does not invalidate the challenge. The TOTP counter and recovery-code rows prevent reuse of the same factor, but they do not invalidate the challenge itself. During the challenge lifetime, a valid subsequent TOTP time-step code or a different unused recovery code may therefore be accepted against the same signed challenge, creating additional sessions.
 
 **Severity: High-priority authentication control gap; remediation required before MFA acceptance.** This is a source-review finding, not a demonstrated live exploit. No authenticated Preview replay test was run.
 
-Required remediation: persist challenge nonce state with a bounded expiry; atomically consume a challenge exactly once on successful MFA login and enrollment confirmation. Ensure factor consumption and challenge consumption are atomic so concurrent requests cannot consume multiple recovery codes for one challenge. Add tests for sequential replay, concurrent replay, wrong-purpose challenge, expiry and successful fresh challenge after a new password login. Do not simply increment global `session_version` on every login unless the intended policy is to revoke all other sessions.
+This finding was remediated by the source and migration `0020_admin_mfa_challenge_state.sql`, which persist nonce purpose/expiry/consumption state and condition factor updates on the same consumption claim. Automated source and SQLite model tests exist. Actual Preview sequential/concurrent replay tests remain required; see `PREVIEW_MFA_RBAC_ACCEPTANCE_PLAN.md`.
 # Administrator Authentication and MFA Security Assessment
 
-> **Historical snapshot notice (2026-11-26):** The assessment below was written against commit `f4cadf992879052d9ee8fd76cf143613c4361610` on 2026-11-23, before MFA implementation. Its statements that MFA is missing and its proposed implementation steps are historical, not the current source state. The development branch now contains TOTP MFA, encrypted credential storage, restricted challenge sessions, recovery codes, replay prevention, and automated source/cryptographic tests. See the current status and acceptance record at the end of this document. Authenticated Preview acceptance remains outstanding.
+> **Historical snapshot notice (2026-11-26):** The assessment below was written against commit `f4cadf992879052d9ee8fd76cf143613c4361610` on 2026-11-23, before MFA implementation. Its statements that MFA is missing and its proposed implementation steps are historical, not the current source state. The development branch now contains TOTP MFA, encrypted credential storage, restricted challenge sessions, recovery codes, replay prevention, and automated source/cryptographic tests. See the current status and acceptance record at the beginning of this document. Authenticated Preview acceptance remains outstanding. See the current status section above; the older snapshots below remain historical evidence.
 
 **Assessment date:** 2026-11-23  
 **Repository:** `SohelRahman/sohel-consulting-website`  

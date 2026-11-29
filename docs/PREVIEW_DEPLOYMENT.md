@@ -22,7 +22,7 @@ Run `.github/workflows/deploy-cloudflare-preview.yml` manually from `current-foc
 4. Runs the development source validation checks.
 5. Deploys using `wrangler.preview.toml`, not the Production configuration.
 
-The workflow has a hard branch guard and a dedicated concurrency group. It is manual-dispatch only. The existing `.github/workflows/deploy-cloudflare.yml` remains Production-only and must not be used for Preview.
+The workflow has a hard branch guard and a dedicated concurrency group. It supports manual dispatch and branch pushes, but the push job runs only when the commit message contains `[deploy-preview]`. The existing `.github/workflows/deploy-cloudflare.yml` remains Production-only and must not be used for Preview.
 
 ## Required secrets
 
