@@ -243,3 +243,7 @@ The owner reports successful sign-in and use of the existing Preview Admin accou
 ## 2026-11-29 — Preview MFA status confirmed by owner
 
 The owner reports that the existing Preview Admin dashboard shows MFA as enabled. This is owner-observed status only; it does not prove a fresh MFA login flow or challenge expiry/replay, recovery-code single-use, reset/session revocation. Keep these live acceptance checks open. Do not request secrets or perform destructive account/MFA actions without separate approval.
+
+## 2026-11-29 — Preview Admin MFA login owner acceptance
+
+Owner completed sign-out and fresh sign-in with the existing Preview Admin account. Password was accepted, MFA challenge appeared, a fresh authenticator code was accepted, and the Admin dashboard opened. Record as owner-confirmed end-to-end Preview MFA login success. Do not request or store OTPs, passwords, recovery codes, cookies or secret material. No new Admin account or security configuration change was made. Remaining independent acceptance: sequential/concurrent challenge replay, challenge expiry, recovery-code single-use, reset/session revocation, limited-user RBAC, CMS/Page Builder authorization. Production, `main` and PR merge remain untouched.
