@@ -1,11 +1,11 @@
-## 2026-11-29 — Read-only Preview D1 migration audit
+## 2026-11-29 — Preview D1 migration 0020 applied successfully
 
-- Workflow [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111) completed successfully.
-- Cloudflare token verification returned active; the exact dedicated Preview D1 target was verified as `consulting-preview-db`.
-- `wrangler d1 migrations list --remote` reported `0020_admin_mfa_challenge_state.sql` as the only pending migration.
-- The workflow's read-only guard passed. No migration apply command, remote D1 write, Preview deployment or Production action was executed.
-- Source-level migration review: 0020 creates the challenge-state table and indexes and adds nullable claim-marker columns to the two MFA tables. SQLite migration/replay tests exist, but are not equivalent to a Cloudflare D1 rehearsal.
-- **Result:** audit passed; Preview MFA acceptance remains blocked pending explicit approval for migration application and separate Preview deployment authorization.
+- Migration workflow [#46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492) completed successfully after explicit owner approval.
+- Verified the exact remote target as dedicated Preview D1 `consulting-preview-db`, ID `e0317397-77cb-4f36-9d19-2594ff75b0c2`; Production ID was excluded by the workflow guard.
+- The pre-apply allowlist check confirmed `0020_admin_mfa_challenge_state.sql` was the only pending migration.
+- Wrangler applied exactly one migration and reported it successful. The post-apply remote check returned `No migrations to apply`.
+- The workflow did not deploy the Worker or touch Production. The earlier read-only audit is [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111).
+- **Result:** Preview schema migration passed. Authenticated Preview MFA and RBAC acceptance remains pending a separately approved Preview Worker deployment and runtime tests.
 
 
 
