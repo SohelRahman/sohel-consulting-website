@@ -171,3 +171,7 @@ Development validation [#46225452389](https://github.com/SohelRahman/sohel-consu
 - The push-triggered Preview deployment workflow [#46230014931](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014931) was **skipped**. No deployment occurred from this diagnostic commit.
 - Authenticated Preview acceptance remains blocked pending a safe, verified test-account path. Next: inspect existing account/bootstrap design and implement a secure owner-controlled Preview-only onboarding path if needed; obtain explicit approval before creating or modifying any Admin account. Then run authenticated MFA enrollment/login, challenge expiry and replay (sequential/concurrent), recovery-code single-use, MFA reset/session revocation, role-boundary and CMS/Page Builder acceptance.
 - No Production operation, secret rotation, `main` update or PR merge occurred.
+
+## 2026-11-29 — Preview Admin access checkpoint
+
+The owner reports successful use of the existing Preview Admin account. No additional account should be created. This is access confirmation only, not proof of MFA lifecycle or authorization security. Keep challenge expiry/replay, recovery-code single-use, session revocation, limited-user RBAC and CMS/Page Builder authorization acceptance open until separately evidenced. Never request or record passwords, TOTP values, recovery codes, session cookies, or secret material in project documentation or chat. MFA reset, recovery-code consumption, account changes and role changes require explicit approval.
