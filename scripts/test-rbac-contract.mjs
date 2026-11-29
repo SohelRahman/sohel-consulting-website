@@ -40,7 +40,7 @@ const routePermissionCases = [
   ["/api/admin/cms/publish", "POST", "content.manage"],
   ["/api/admin/site-content/key", "PUT", "content.manage"],
   ["/api/admin/page-styles", "GET", "styles.view"],
-  ["/api/admin/page-styles", "PUT", "styles.manage"],
+  ["/api/admin/page-styles", "POST", "styles.manage"],
   ["/api/admin/pages", "GET", "pages.view"],
   ["/api/admin/pages/home", "DELETE", "pages.manage"],
   ["/api/admin/media", "GET", "media.view"],
