@@ -1,3 +1,7 @@
+## 2026-11-29 — Preview MFA migration audit
+
+The read-only Preview D1 audit [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111) verified the active Cloudflare token and dedicated Preview database identity. Remote migration history reports `0020_admin_mfa_challenge_state.sql` as pending. The audit workflow's read-only guard passed. No remote database mutation or deployment occurred. MFA challenge/replay source controls remain unaccepted in a live environment until migration 0020 is explicitly approved and applied to Preview, the development Worker is separately approved for Preview deployment, and authenticated sequential/concurrent replay, recovery-code single-use, enrollment, reset/revocation and RBAC tests pass. This is not Production approval or ASVS sign-off.
+
 
 
 ## 2026-11-27 — MFA migration compatibility test strengthened
