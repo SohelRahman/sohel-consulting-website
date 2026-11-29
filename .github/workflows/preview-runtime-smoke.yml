@@ -1,6 +1,7 @@
 name: Preview runtime smoke tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - current-focus-development
