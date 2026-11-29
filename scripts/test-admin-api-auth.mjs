@@ -430,6 +430,44 @@ async function requestJson(path, { user, cookie, method = "POST", body = {}, ori
 
 
 
+// Page Builder lifecycle: draft save and publish share the PUT handler and pages.manage gate.
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["pages.view"] });
+  const draft = await requestJson("/api/admin/pages/example-page", {
+    user: auth.user, cookie: auth.cookie, method: "PUT",
+    body: { title: "Example", sections: [], publish: false }
+  });
+  assert.equal(draft.status, 403, "pages.view cannot save a page draft");
+  const publish = await requestJson("/api/admin/pages/example-page", {
+    user: auth.user, cookie: auth.cookie, method: "PUT",
+    body: { title: "Example", sections: [], publish: true }
+  });
+  assert.equal(publish.status, 403, "pages.view cannot publish a page");
+  const remove = await requestJson("/api/admin/pages/example-page", {
+    user: auth.user, cookie: auth.cookie, method: "DELETE", body: {}
+  });
+  assert.equal(remove.status, 403, "pages.view cannot delete a custom page");
+  expandedScenarios += 3;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["pages.manage"] });
+  const invalidDraft = await requestJson("/api/admin/pages/example-page", {
+    user: auth.user, cookie: auth.cookie, method: "PUT",
+    body: { title: "", sections: [], publish: false }
+  });
+  assert.equal(invalidDraft.status, 400, "pages.manage passes RBAC and reaches draft validation without a D1 write");
+  const invalidPublish = await requestJson("/api/admin/pages/example-page", {
+    user: auth.user, cookie: auth.cookie, method: "PUT",
+    body: { title: "Example", sections: [{ type: "unsupported" }], publish: true }
+  });
+  assert.equal(invalidPublish.status, 400, "pages.manage passes RBAC and rejects unsupported publish sections before D1 reads or writes");
+  const deleteWithoutOrigin = await requestJson("/api/admin/pages/example-page", {
+    user: auth.user, cookie: auth.cookie, method: "DELETE", body: {}, origin: ""
+  });
+  assert.equal(deleteWithoutOrigin.status, 403, "pages.manage passes RBAC but same-origin protection blocks deletion before D1 mutation");
+  expandedScenarios += 3;
+}
+
 // Page Builder and Media Library: exercise the real Worker authorization boundary.
 {
   const auth = await sessionCookie({ role: "user", permissions: ["pages.view"] });
