@@ -1,3 +1,7 @@
+## Preview migration status — 2026-11-29
+
+The read-only Preview D1 audit [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111) passed and identified `0020_admin_mfa_challenge_state.sql` as the sole pending remote migration. The dedicated Preview database identity and Cloudflare token were verified. No migration was applied and no Preview or Production deployment occurred. Applying the Preview migration and deploying Preview remain separate explicit-approval gates.
+
 
 
 ## 2026-11-27 — MFA challenge and disable/reset hardening CI passed
