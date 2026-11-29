@@ -549,3 +549,25 @@ async function requestJson(path, { user, cookie, method = "POST", body = {}, ori
 }
 
 console.log(`PASS authenticated Worker Admin API integration: ${expandedScenarios} scenarios`);
+
+ 
+// Legacy site-content API follows the same content.view/content.manage split as CMS.
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["content.view"] });
+  const read = await requestPath("/api/admin/site-content", { user: auth.user, cookie: auth.cookie });
+  assert.equal(read.status, 200, "content.view can read legacy site-content records");
+  assert.deepEqual(await read.json(), { content: [] });
+  const save = await requestJson("/api/admin/site-content", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: {}
+  });
+  assert.equal(save.status, 403, "content.view cannot write legacy site-content records");
+  expandedScenarios += 2;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["content.manage"] });
+  const response = await requestJson("/api/admin/site-content", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: {}
+  });
+  assert.equal(response.status, 400, "content.manage passes authorization and reaches site-content validation");
+  expandedScenarios++;
+}
