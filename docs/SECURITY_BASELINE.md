@@ -1,6 +1,12 @@
 # Current security status — 2026-11-29
 
-## MFA/RBAC preflight — 2026-11-29 (local source/test review; Preview acceptance not run)
+## Local MFA handler verification — 2026-11-29
+
+`src/worker.js` MFA routes were exercised by `scripts/test-admin-mfa-d1.mjs` through Wrangler local mode against isolated local D1 with migrations 0001–0020. Tests verified purpose-scoped challenges, TOTP and recovery factor one-time use, sequential replay rejection, concurrent challenge claims, reset requiring session/password/fresh factor, session-version revocation, batch rollback, and expected audit persistence. The four concurrent pairs produced three HTTP 409 conditional-batch rejections and one HTTP 401 early challenge-reader rejection; each pair had one accepted factor/session. Limited-role 403 denials are unaudited in the implementation and the suite confirms there are no business or audit writes for those denied calls.
+
+This is local integration evidence only. No authenticated Preview acceptance, Production test or ASVS Level 2 assessment is claimed. Preview MFA/RBAC behavior, browser authorization/data isolation, threat-model review, and complete ASVS assessment remain open. No user secrets, real OTPs, recovery codes or accounts were used; fixtures use synthetic `example.invalid` identities and were removed by deterministic local cleanup.
+
+## Superseded MFA/RBAC source-only preflight — 2026-11-29
 
 Reviewed `src/worker.js`, MFA migrations `0019`/`0020`, current test scripts and the acceptance plan at local commit `669a685085cd4ed5a31b6c5a5732b61ffbe0ce0b` on `current-focus-development`. The implementation uses signed five-minute purpose-bound challenges, persistent nonce state, conditional D1 batch claims for a challenge plus TOTP counter or recovery code, password-plus-factor MFA reset, `session_version` revocation, role permission gates, and separate audit inserts. `pages.manage` satisfies the matching `.view` gate; RBAC 403s and challenges rejected by the early challenge reader do not create audit rows.
 

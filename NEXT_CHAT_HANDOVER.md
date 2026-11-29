@@ -1,6 +1,14 @@
 # Current engineering handover — 2026-11-29
 
-## MFA/RBAC preflight — 2026-11-29 (local source/test review; Preview acceptance not run)
+## Latest verified transaction — local MFA Worker/D1 coverage
+
+On `current-focus-development`, added `scripts/test-admin-mfa-d1.mjs`, `wrangler.mfa-test.toml`, and the validation-workflow step. The actual Wrangler local Worker and D1 suite passed after applying migrations 0001–0020. It covers enrollment, TOTP, challenge purpose/expiry/replay, concurrent factor consumption, injected database rollback, recovery-code single use, reset/password/factor checks, session revocation, audit persistence and limited-role RBAC. Four concurrent challenge races produced three conditional-batch 409 rejections and one early-reader 401 rejection; exactly one factor/session succeeded per race.
+
+The Page Builder Worker/local-D1 regression, all 14 Node tests, all four Python SQLite tests, syntax checks, site validation and `git diff --check` passed. Ruby workflow-YAML parsing could not run because Ruby is unavailable. Cleanup was reported by both local D1 runners. No Preview/Production mutation, deployment, push or current-commit CI occurred. Local evidence does not satisfy authenticated Preview acceptance.
+
+Next: verify safe GitHub synchronization/Workers Builds behavior, then obtain explicit authorization for controlled Preview MFA/RBAC acceptance. Preserve local commits; no forced update or merge.
+
+## Superseded MFA/RBAC preflight checkpoint — 2026-11-29
 
 Reviewed `src/worker.js`, MFA migrations `0019`/`0020`, current test scripts and the acceptance plan at local commit `669a685085cd4ed5a31b6c5a5732b61ffbe0ce0b` on `current-focus-development`. The implementation uses signed five-minute purpose-bound challenges, persistent nonce state, conditional D1 batch claims for a challenge plus TOTP counter or recovery code, password-plus-factor MFA reset, `session_version` revocation, role permission gates, and separate audit inserts. `pages.manage` satisfies the matching `.view` gate; RBAC 403s and challenges rejected by the early challenge reader do not create audit rows.
 

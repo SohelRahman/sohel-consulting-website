@@ -1,6 +1,12 @@
 # Current WBS status — 2026-11-29
 
-## MFA/RBAC preflight — 2026-11-29 (local source/test review; Preview acceptance not run)
+## Latest verified milestone — local MFA Worker/D1
+
+`scripts/test-admin-mfa-d1.mjs` implements and passed the actual Worker/local D1 suite with repository migrations 0001–0020. Coverage includes MFA enrollment and purpose binding, TOTP/challenge lifecycle, sequential and concurrent replay, failure rollback, recovery-code one-use, authenticated/fresh-factor reset, session revocation, audit rows and RBAC allow/deny behavior. The CI workflow now includes the runner. Local Page Builder Worker/D1 and the full available Node/Python regression matrix passed. No CI run for this unpushed transaction, Preview test, or Production action occurred.
+
+Next gated work: verify synchronization safety before push; then perform separately approved authenticated Preview MFA/RBAC acceptance. Page Builder concurrent edits remain last-commit-wins without a conflict token. Broader browser acceptance and formal security assessment are outstanding.
+
+## Superseded MFA/RBAC preflight checkpoint — 2026-11-29
 
 Reviewed `src/worker.js`, MFA migrations `0019`/`0020`, current test scripts and the acceptance plan at local commit `669a685085cd4ed5a31b6c5a5732b61ffbe0ce0b` on `current-focus-development`. The implementation uses signed five-minute purpose-bound challenges, persistent nonce state, conditional D1 batch claims for a challenge plus TOTP counter or recovery code, password-plus-factor MFA reset, `session_version` revocation, role permission gates, and separate audit inserts. `pages.manage` satisfies the matching `.view` gate; RBAC 403s and challenges rejected by the early challenge reader do not create audit rows.
 

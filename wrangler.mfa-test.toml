@@ -1,0 +1,13 @@
+name = "admin-mfa-local-integration"
+main = "src/worker.js"
+compatibility_date = "2026-11-12"
+
+[vars]
+ENVIRONMENT = "test"
+SESSION_SECRET = "admin-mfa-local-test-only-session-secret"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "admin-mfa-local-integration"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"

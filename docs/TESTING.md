@@ -6,10 +6,12 @@ Current CI workflow: `.github/workflows/validate-development.yml`.
 
 ### MFA/RBAC coverage boundary (2026-11-29)
 
+The status below predates the MFA local Worker/D1 suite. Current coverage and result: see [the current test report](TEST_REPORT.md#current-local-mfa-workerd1-integration-result--2026-11-29) and run `node scripts/test-admin-mfa-d1.mjs` with Wrangler 4.169.0.
+
 - `node scripts/test-admin-mfa.mjs` covers TOTP/recovery cryptography and source contracts for challenge single-use/reset atomicity.
 - `python3 scripts/test-admin-mfa-challenge.py` applies migrations 0019/0020 to in-memory SQLite and checks modeled sequential challenge, recovery and reset transactions. It does not issue concurrent HTTP requests or run Worker handlers.
 - `node scripts/test-admin-api-auth.mjs` exercises actual Worker handlers with mocked D1 (66 scenarios), including session and limited-role RBAC behavior; it does not cover MFA routes.
-- There is no actual Worker/local-D1 MFA test suite. `scripts/test-page-builder-d1.mjs` is a separate Wrangler/local-D1 test; it requires a Wrangler executable. A local attempt without Wrangler cannot be counted as passed.
+- `scripts/test-admin-mfa-d1.mjs` now exercises the actual MFA Worker handlers against isolated Wrangler local D1. `scripts/test-page-builder-d1.mjs` is a separate actual Worker/local-D1 test. Both require Wrangler; a local attempt without Wrangler cannot be counted as passed.
 - RBAC 403s and challenge failures rejected by the early challenge reader do not currently write audit rows. Tests and acceptance expectations must reflect that implementation unless a separate authorized security change revises it.
 
 For Windows environments without working `python` launcher aliases, use an installed Python 3 interpreter directly (Python 3.13.17 passed the MFA SQLite test in the 2026-11-29 local preflight). Preview browser scripts and authenticated Preview acceptance are not local tests and must not be run as such.

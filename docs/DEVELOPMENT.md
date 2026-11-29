@@ -31,9 +31,20 @@ Do not run migration or deployment commands against Production while developing.
 
 The MFA challenge SQLite model can be run with `python3 scripts/test-admin-mfa-challenge.py`. On Windows, the Python Store aliases may be inaccessible even when a supported Python runtime is installed; invoke that runtime's `python.exe` directly. The 2026-11-29 local preflight used Python 3.13.17. This script is a SQLite model only and is not a Worker/D1 integration test.
 
-The Page Builder actual Worker/local-D1 runner is `node scripts/test-page-builder-d1.mjs`; it requires Wrangler. It uses `wrangler.test.toml`, a temporary local D1 persistence directory, clears Cloudflare API token/account environment values for child processes, and reports cleanup. It does not cover MFA lifecycle routes. Do not substitute Preview or Production bindings when the local CLI is unavailable.
+The Page Builder actual Worker/local-D1 runner is `node scripts/test-page-builder-d1.mjs`; it requires Wrangler. It uses `wrangler.test.toml`, a temporary local D1 persistence directory, clears Cloudflare API token/account environment values for child processes, and reports cleanup.
 
-The current GitHub Actions workflow also runs authenticated handler tests, source-contract tests, SQLite tests, and the Page Builder actual Worker/local D1 integration suite. The core syntax/site checks are:
+The MFA actual Worker/local-D1 runner is `node scripts/test-admin-mfa-d1.mjs`; it uses `wrangler.mfa-test.toml`, applies the repository migration chain to a unique `.mfa-local-d1-*` directory, starts `src/worker.js` in Wrangler `--local` mode, clears Cloudflare credential environment values in child processes, and removes the isolated state and synthetic fixtures at exit. Fixtures use `example.invalid` identities and test-only factors. The runner expects Wrangler 4.169.0 (the CI-pinned version); set `WRANGLER_BIN` to its executable path if it is not on PATH. On Windows, the direct Wrangler JavaScript entry can be used with a supported Node 22 runtime. Never point test configuration at remote resources, and do not substitute Preview or Production if the local CLI is unavailable.
+
+Run both local Worker/D1 suites as follows:
+
+```sh
+node scripts/test-page-builder-d1.mjs
+node scripts/test-admin-mfa-d1.mjs
+```
+
+The concurrent MFA route contract allows an early HTTP 401 replay rejection or an HTTP 409 conditional-batch loser; only one challenge/factor consumption may succeed. The tested reset requires a full authenticated session, password and fresh factor. These are source-implementation contracts; local results do not imply Preview acceptance.
+
+The current GitHub Actions workflow also runs authenticated handler tests, source-contract tests, SQLite tests, and both actual Worker/local D1 integration suites. The core syntax/site checks are:
 
 ```sh
 node --input-type=module --check < src/worker.js

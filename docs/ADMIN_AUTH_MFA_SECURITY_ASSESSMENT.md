@@ -2,6 +2,8 @@
 
 MFA is implemented in <code>src/worker.js</code> with encrypted TOTP credentials, purpose-bound five-minute challenges, one-time challenge consumption, salted recovery-code hashes, rate limits, and <code>session_version</code> revocation. Migrations 0019 and 0020 define credential, recovery, challenge and factor-claim state. Preview migration application is recorded in workflow [#46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492). A successful owner-reported MFA login does not establish replay, recovery reuse, reset, session invalidation or RBAC acceptance.
 
+Local runtime coverage now exercises the actual handlers against Wrangler local D1 via `scripts/test-admin-mfa-d1.mjs`. It passed challenge purpose/expiry, sequential and concurrent replay, TOTP/recovery factor use, reset and session revocation, injected D1 rollback, audit rows, and limited-role allow/deny cases. This closes the prior local Worker-handler/D1 test gap only. It does not establish authenticated Preview behavior or Production acceptance. RBAC 403s do not create audit events in the current implementation; the suite asserts this behavior. Four concurrent challenge races produced both observed loser paths (early 401 and conditional-batch 409), while only one factor/session was accepted in each race.
+
 The dated 2026-11-27 challenge-replay finding below describes the pre-0020 implementation and is remediated in current source; it is retained as historical review evidence. Current Preview acceptance is **not executed**. Read [the controlled acceptance plan](PREVIEW_MFA_RBAC_ACCEPTANCE_PLAN.md) before any runtime test. No Preview account/database change or deployment is authorized by this document.
 
 ---

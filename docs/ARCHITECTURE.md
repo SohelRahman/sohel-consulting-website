@@ -70,6 +70,8 @@ The current Worker enforces a completed MFA credential for authenticated adminis
 
 TOTP secrets are encrypted with AES-256-GCM using `MFA_ENCRYPTION_KEY` and user-ID-bound additional authenticated data. Conditional D1 updates reject TOTP replay; recovery codes are salted, hashed and consumed once. Migration `0019_admin_mfa.sql` defines MFA credentials and recovery codes. Migration `0020_admin_mfa_challenge_state.sql` adds persisted single-use challenge state and factor-claim fields. See [Configuration and Secrets](CONFIGURATION.md), [Testing and QA](TESTING.md), and the [MFA security assessment](ADMIN_AUTH_MFA_SECURITY_ASSESSMENT.md).
 
+The local integration harness `scripts/test-admin-mfa-d1.mjs` runs this Worker against Wrangler local D1 using `wrangler.mfa-test.toml` and the repository migrations. It verifies challenge-purpose and expiry checks, one-time challenge/factor claims, recovery consumption, reset/session revocation, rollback and audit persistence. This proves only local runtime behavior; it does not establish Preview acceptance. RBAC 403s are not audited by the current handler implementation, and the local suite records that contract.
+
 Migration 0020 is applied to dedicated Preview D1. The development Worker is deployed to Preview, and the owner reported a successful fresh MFA sign-in. This is separate from CI and local tests. Concurrent challenge replay, recovery-code single-use, reset/revocation and limited-role RBAC acceptance remain open. Production resources are separate and out of scope for development.
 
 ## Custom Page Builder persistence and concurrency
