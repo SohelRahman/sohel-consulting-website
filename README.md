@@ -1,6 +1,6 @@
 ## Preview migration status — 2026-11-29
 
-The read-only Preview D1 audit [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111) passed and identified `0020_admin_mfa_challenge_state.sql` as the sole pending remote migration. The dedicated Preview database identity and Cloudflare token were verified. No migration was applied and no Preview or Production deployment occurred. Applying the Preview migration and deploying Preview remain separate explicit-approval gates.
+Preview D1 migration `0020_admin_mfa_challenge_state.sql` was applied successfully under explicit owner approval. Workflow [#46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492) verified the dedicated `consulting-preview-db` ID `e0317397-77cb-4f36-9d19-2594ff75b0c2`, enforced that 0020 was the only pending migration, applied exactly one migration and confirmed no pending migrations remain. This did not deploy the Worker. Preview deployment remains a separate approval gate; Production is untouched.
 
 
 
