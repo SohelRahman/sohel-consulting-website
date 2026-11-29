@@ -16,3 +16,14 @@
 - [ ] Add final domain, sitemap and robots.txt
 - [ ] Configure analytics and verify privacy requirements
 - [ ] Run accessibility and performance checks on deployed URL
+
+## Governance and release evidence
+
+- [ ] Review [ENGINEERING_GOVERNANCE.md](ENGINEERING_GOVERNANCE.md) and the central [GitHub Engineering Ground Rules](https://github.com/SohelRahman/engineering-governance/blob/main/GITHUB_GROUND_RULES.md).
+- [ ] Confirm the current Cloudflare Pages project, production branch, and deployment target before changing settings.
+- [ ] Confirm no paid service, usage overage, or third-party integration is being introduced without approval.
+- [ ] Verify all public profile, biography, education, career, and case-study claims are approved and accurate.
+- [ ] Verify deployed page routes, responsive layout, keyboard navigation, and accessibility.
+- [ ] Submit a real contact-form test and confirm delivery before marking the form complete.
+- [ ] Verify the booking and social-profile links resolve to the approved destinations.
+- [ ] Record deployment URL, commit, smoke-test results, known issues, and rollback/recovery notes.
