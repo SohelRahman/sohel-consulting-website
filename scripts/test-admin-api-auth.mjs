@@ -32,6 +32,7 @@ function mockDb(user, { mfaEnabled = true, targetUser = null, activeAdminCount =
             if (targetUser && values[0] === targetUser.id) return targetUser;
             return null;
           }
+          if (sql.includes("FROM pages WHERE slug=?")) return { language: "en" };
           if (sql.includes("COUNT(*) AS n FROM admin_users WHERE role='admin' AND is_active=1")) return { n: activeAdminCount };
           if (sql.includes("RETURNING request_count")) return { request_count: 1 };
           if (sql.includes("COUNT(*) AS total FROM media_assets")) return { total: 0 };
