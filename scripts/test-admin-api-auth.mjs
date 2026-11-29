@@ -38,6 +38,7 @@ function mockDb(user, { mfaEnabled = true, targetUser = null, activeAdminCount =
           if (sql.includes("enrollment_status='confirmed'")) return { n: 3 };
           if (sql.includes("COUNT(*) AS n FROM registrations")) return { n: 7 };
           if (sql.includes("FROM inquiries WHERE status")) return { n: 4 };
+          if (sql.includes("FROM analytics_events WHERE event_name=") && sql.includes("AS pageViews")) return { pageViews: 0, uniqueBrowsers: 0, pageViews7d: 0, uniqueBrowsers7d: 0 };
           throw new Error("Unexpected D1 first() query in test: " + sql);
         },
         async all() {
@@ -487,5 +488,20 @@ console.log(`PASS authenticated Worker Admin API integration: ${expandedScenario
     user: auth.user, cookie: auth.cookie, method: "POST", body: { key: "unsupported.element", style: {} }
   });
   assert.equal(response.status, 400, "styles.manage passes RBAC and reaches supported-element validation");
+  expandedScenarios++;
+}
+
+// Analytics is independently permission-gated and does not inherit dashboard access.
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["analytics.view"] });
+  const response = await requestPath("/api/admin/analytics", { user: auth.user, cookie: auth.cookie });
+  assert.equal(response.status, 200, "analytics.view can read the analytics report");
+  assert.deepEqual(await response.json(), { summary: { pageViews: 0, uniqueBrowsers: 0, pageViews7d: 0, uniqueBrowsers7d: 0 }, pages: [], devices: [], events: [], daily: [] });
+  expandedScenarios++;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["dashboard.view"] });
+  const response = await requestPath("/api/admin/analytics", { user: auth.user, cookie: auth.cookie });
+  assert.equal(response.status, 403, "dashboard.view alone does not grant analytics.view");
   expandedScenarios++;
 }
