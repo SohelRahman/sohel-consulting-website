@@ -120,3 +120,12 @@ Added concurrent competing-removal transaction coverage to the last-active-Admin
 **Completed:** CI run [#46225452389](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46225452389) passed all 22 steps on commit `31303544a89a517294cf77b536284456faa77cee`, including competing last-active-Admin SQLite transactions and existing MFA challenge/factor transaction tests.
 
 **Next gated work:** (1) manually run the read-only Preview D1 migration audit on `current-focus-development`; (2) verify the exact Preview database identity and whether migration 0020 is pending; (3) review the migration plan and recovery/backup evidence; (4) obtain explicit approval before applying migration 0020 or deploying the Preview Worker; (5) execute authenticated Preview MFA/RBAC and replay acceptance; (6) record ASVS Level 2 evidence. CI success does not substitute for D1 or runtime acceptance. Production remains out of scope.
+
+## 2026-11-29 — Read-only Preview Admin account diagnostic
+
+- Read-only diagnostic workflow [#46230014945](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014945) passed on `current-focus-development` at commit `23cf559986261e5492c78f4137150ac1cd0446e4`.
+- The workflow verified the dedicated Preview D1 identity (Production D1 excluded), found no pending migrations, and confirmed the `admin_users`, `audit_logs` and `rate_limits` tables exist.
+- The aggregate Admin account count is **1**. The diagnostic did not read or disclose account identifiers or personal data, and performed zero database writes. It cannot determine whether that account is designated for testing; do not treat its existence as proof of a dedicated test Admin.
+- The push-triggered Preview deployment workflow [#46230014931](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014931) was **skipped**. No deployment occurred from this diagnostic commit.
+- Authenticated Preview acceptance remains blocked pending a safe, verified test-account path. Next: inspect existing account/bootstrap design and implement a secure owner-controlled Preview-only onboarding path if needed; obtain explicit approval before creating or modifying any Admin account. Then run authenticated MFA enrollment/login, challenge expiry and replay (sequential/concurrent), recovery-code single-use, MFA reset/session revocation, role-boundary and CMS/Page Builder acceptance.
+- No Production operation, secret rotation, `main` update or PR merge occurred.
