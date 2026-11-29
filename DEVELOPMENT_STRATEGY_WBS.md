@@ -133,3 +133,7 @@ Added concurrent competing-removal transaction coverage to the last-active-Admin
 ## 2026-11-29 — Preview Admin access prerequisite cleared
 
 The owner confirmed successful use of the existing Preview Admin account. Mark account-access setup as cleared; do not create another account. Keep the authenticated security and functional acceptance items open: MFA challenge expiry/replay (including concurrent attempts), recovery-code single-use, MFA reset/session revocation, limited-user RBAC, CMS and Page Builder. Owner confirmation is not equivalent to independent runtime evidence. No Production actions are authorized by this checkpoint.
+
+## 2026-11-29 — Preview MFA visible status confirmed
+
+Owner reports the existing Preview Admin dashboard displays MFA as enabled. Mark account access and visible MFA status as owner-confirmed prerequisites; retain the actual MFA login/challenge/replay/recovery/reset and session-revocation tests as outstanding. Continue with non-destructive, isolated acceptance harness work; no Production operations.
