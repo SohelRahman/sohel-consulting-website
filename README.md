@@ -235,3 +235,7 @@ The latest development validation [#46225452389](https://github.com/SohelRahman/
 The owner reports that the existing Preview Admin account can be used successfully. A second Admin account is not required. This confirms access only; it does not replace live acceptance of MFA challenge expiry/replay, recovery-code single-use, session revocation, limited-user RBAC, CMS or Page Builder. Production remains unchanged and unreleased.
 
 Preview Admin status: the owner confirms the existing account is usable and the dashboard displays MFA as enabled. This is not a substitute for security lifecycle acceptance; challenge expiry/replay, recovery-code single-use, session revocation, RBAC and authenticated CMS/Page Builder checks remain open.
+
+## Latest Preview authentication checkpoint — 2026-11-29
+
+The owner has successfully signed out and signed back in to the Preview Admin using the existing account. Password authentication and the MFA challenge both succeeded, and the Admin dashboard opened after a fresh authenticator code was accepted. This is owner-confirmed Preview login acceptance; it is not a complete security certification. Replay, recovery-code, reset/revocation, RBAC and broader application acceptance remain tracked in the project status and test report.
