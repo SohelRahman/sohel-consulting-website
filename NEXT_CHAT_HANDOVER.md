@@ -1,3 +1,7 @@
+## 2026-11-29 — Preview Worker deployment completed
+
+Owner-approved deployment of `current-focus-development` to the isolated Preview Worker completed successfully in workflow [#46229080518](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229080518). Preview URL: https://current-focus-development.sohelrahman118.workers.dev. Deployed Worker version: `ad07475d-b6fc-4be4-ae44-d8794e605bb6`. Source validation and MFA contracts passed before deployment. The existing Preview MFA encryption key and session signing secret were retained without rotation. The Worker binding was confirmed as `consulting-preview-db`. Next: execute public HTTP/browser smoke tests, then separately arrange authenticated MFA/RBAC acceptance. Successful deployment alone is not runtime acceptance. Production remains untouched.
+
 ## 2026-11-29 — Preview Worker deployment authorized
 
 The owner explicitly approved deploying branch `current-focus-development` to the isolated Cloudflare Preview Worker only. This authorization excludes Production, `main`, PR merge and further database migrations. Preview D1 migration 0020 has already been applied and verified. The deployment workflow must validate the Preview Worker name, Preview D1 ID, active Cloudflare token and source-level test suite before deploying. After deployment, perform public smoke checks first, then authenticated MFA/RBAC acceptance with a controlled Preview account. Do not claim runtime acceptance from a successful deploy alone.
