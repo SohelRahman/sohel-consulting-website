@@ -137,3 +137,9 @@ The owner confirmed successful use of the existing Preview Admin account. Mark a
 ## 2026-11-29 — Preview MFA visible status confirmed
 
 Owner reports the existing Preview Admin dashboard displays MFA as enabled. Mark account access and visible MFA status as owner-confirmed prerequisites; retain the actual MFA login/challenge/replay/recovery/reset and session-revocation tests as outstanding. Continue with non-destructive, isolated acceptance harness work; no Production operations.
+
+## 2026-11-29 — Preview MFA login acceptance update
+
+**Accepted (owner-confirmed):** existing Preview Admin account can complete a fresh password sign-in, receive the MFA challenge, submit a fresh authenticator code and enter the Admin dashboard. No additional account was created.
+
+**Still open:** automated/independent challenge expiry and sequential/concurrent replay checks against deployed Preview; recovery-code single-use; MFA reset and session revocation; limited-user role/permission boundaries; CMS and Page Builder authorization/concurrency acceptance; remaining business workflow and ASVS Level 2 evidence. This single successful login must not be generalized into acceptance of all MFA lifecycle controls.
