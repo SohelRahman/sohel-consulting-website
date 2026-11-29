@@ -1,5 +1,7 @@
 ## Current MFA local integration milestone — 2026-11-29
 
+Implementation commit: `f2e5e42520f308ec7f4a37a810f5591fff520588` (local, not synchronized).
+
 Added `scripts/test-admin-mfa-d1.mjs` and `wrangler.mfa-test.toml`. The suite applies migrations 0001–0020 to disposable local D1, starts the actual `src/worker.js` with Wrangler local mode, exercises MFA HTTP handlers and checks persisted database state. It covers enrollment/purpose binding, TOTP success and invalid/expired/replayed challenges, concurrent consumption, injected D1 rollback, recovery-code single use, password/factor-gated reset, session-version revocation, audit rows and limited-role RBAC. RBAC 403 denials intentionally produce no audit event in the current implementation.
 
 Actual local Worker/D1 execution passed. Four concurrent challenge races yielded three conditional-batch 409 losers and one early-reader 401 loser; each race had exactly one successful factor/session consumption. The Page Builder local Worker/D1 regression also passed. The full workflow's 14 Node checks, four Python SQLite tests, site validation, syntax checks and `git diff --check` passed. Ruby is unavailable, so the workflow's Ruby YAML-parser step could not be reproduced locally; GitHub CI was not run for this unpushed commit.

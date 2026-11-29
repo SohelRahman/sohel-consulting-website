@@ -2,6 +2,8 @@
 
 ## Current local MFA Worker/D1 integration result — 2026-11-29
 
+Implementation commit: `f2e5e42520f308ec7f4a37a810f5591fff520588` (local, not synchronized).
+
 `node scripts/test-admin-mfa-d1.mjs` passed against Wrangler 4.169.0 local Worker and D1. Repository migrations 0001–0020 were applied to isolated local persistence. Covered enrollment/challenge purpose, TOTP verification, invalid and expired challenges, sequential replay, four concurrent HTTP race pairs, injected batch rollback and successful retry, recovery-code single-use/reuse, reset authentication and factor gates, session-version increment/revocation, audit-event persistence/counts and limited-role authorization. Race outcome: three conditional-batch HTTP 409 losers and one early-reader HTTP 401 loser; one accepted factor and session per pair. 403 RBAC denials did not write audit rows, consistent with the current handler contract.
 
 `node scripts/test-page-builder-d1.mjs` also passed with actual Worker/local D1 and deterministic cleanup. All 14 Node workflow test scripts passed, including 66 authenticated Admin API mock-D1 scenarios; all four Python SQLite workflow tests passed under Python 3.13.17. Worker and shared-JS syntax, site validation (29 HTML files), and `git diff --check` passed. Ruby is unavailable, so the workflow YAML parser command could not run locally. No current-commit GitHub Actions run exists; no push was made. Local test success is not Preview or Production acceptance.

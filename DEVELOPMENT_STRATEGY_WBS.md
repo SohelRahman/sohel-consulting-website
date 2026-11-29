@@ -2,6 +2,8 @@
 
 ## Latest verified milestone — local MFA Worker/D1
 
+Implementation commit: `f2e5e42520f308ec7f4a37a810f5591fff520588` (local, not synchronized).
+
 `scripts/test-admin-mfa-d1.mjs` implements and passed the actual Worker/local D1 suite with repository migrations 0001–0020. Coverage includes MFA enrollment and purpose binding, TOTP/challenge lifecycle, sequential and concurrent replay, failure rollback, recovery-code one-use, authenticated/fresh-factor reset, session revocation, audit rows and RBAC allow/deny behavior. The CI workflow now includes the runner. Local Page Builder Worker/D1 and the full available Node/Python regression matrix passed. No CI run for this unpushed transaction, Preview test, or Production action occurred.
 
 Next gated work: verify synchronization safety before push; then perform separately approved authenticated Preview MFA/RBAC acceptance. Page Builder concurrent edits remain last-commit-wins without a conflict token. Broader browser acceptance and formal security assessment are outstanding.

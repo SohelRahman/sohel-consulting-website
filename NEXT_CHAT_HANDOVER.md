@@ -2,6 +2,8 @@
 
 ## Latest verified transaction — local MFA Worker/D1 coverage
 
+Implementation commit: `f2e5e42520f308ec7f4a37a810f5591fff520588` (local, not synchronized).
+
 On `current-focus-development`, added `scripts/test-admin-mfa-d1.mjs`, `wrangler.mfa-test.toml`, and the validation-workflow step. The actual Wrangler local Worker and D1 suite passed after applying migrations 0001–0020. It covers enrollment, TOTP, challenge purpose/expiry/replay, concurrent factor consumption, injected database rollback, recovery-code single use, reset/password/factor checks, session revocation, audit persistence and limited-role RBAC. Four concurrent challenge races produced three conditional-batch 409 rejections and one early-reader 401 rejection; exactly one factor/session succeeded per race.
 
 The Page Builder Worker/local-D1 regression, all 14 Node tests, all four Python SQLite tests, syntax checks, site validation and `git diff --check` passed. Ruby workflow-YAML parsing could not run because Ruby is unavailable. Cleanup was reported by both local D1 runners. No Preview/Production mutation, deployment, push or current-commit CI occurred. Local evidence does not satisfy authenticated Preview acceptance.
