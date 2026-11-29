@@ -33,6 +33,9 @@ function mockDb(user, { mfaEnabled = true, targetUser = null, activeAdminCount =
             return null;
           }
           if (sql.includes("COUNT(*) AS n FROM admin_users WHERE role='admin' AND is_active=1")) return { n: activeAdminCount };
+          if (sql.includes("RETURNING request_count")) return { request_count: 1 };
+          if (sql.includes("COUNT(*) AS total FROM media_assets")) return { total: 0 };
+          if (sql.includes("COUNT(*) AS total FROM courses WHERE syllabus_file_url")) return { total: 0 };
           if (sql.includes("FROM admin_mfa_credentials WHERE user_id=?")) return mfaEnabled ? { enabled_at: "2026-01-01T00:00:00Z" } : null;
           if (sql.includes("registration_status='pending_review'")) return { n: 2 };
           if (sql.includes("enrollment_status='confirmed'")) return { n: 3 };
@@ -503,5 +506,43 @@ console.log(`PASS authenticated Worker Admin API integration: ${expandedScenario
   const auth = await sessionCookie({ role: "user", permissions: ["dashboard.view"] });
   const response = await requestPath("/api/admin/analytics", { user: auth.user, cookie: auth.cookie });
   assert.equal(response.status, 403, "dashboard.view alone does not grant analytics.view");
+  expandedScenarios++;
+}
+
+ 
+// Media audit and remote inventory have separate read/manage boundaries.
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["media.view"] });
+  const audit = await requestPath("/api/admin/media/audit", { user: auth.user, cookie: auth.cookie });
+  assert.equal(audit.status, 200, "media.view can run the read-only Media Library audit");
+  const auditPayload = await audit.json();
+  assert.equal(auditPayload.media.total, 0);
+  assert.equal(auditPayload.scope.includes("remote existence is not checked"), true);
+
+  const inventory = await requestPath("/api/admin/media/inventory", { user: auth.user, cookie: auth.cookie });
+  assert.equal(inventory.status, 200, "media.view can read remote inventory scan status");
+  assert.deepEqual(await inventory.json(), { latest: null });
+
+  const startDenied = await requestJson("/api/admin/media/inventory", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: { action: "start" }
+  });
+  assert.equal(startDenied.status, 403, "media.view cannot start a remote inventory scan");
+  expandedScenarios += 3;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["dashboard.view"] });
+  const audit = await requestPath("/api/admin/media/audit", { user: auth.user, cookie: auth.cookie });
+  assert.equal(audit.status, 403, "dashboard.view alone does not grant media.view");
+  const inventory = await requestPath("/api/admin/media/inventory", { user: auth.user, cookie: auth.cookie });
+  assert.equal(inventory.status, 403, "dashboard.view alone does not grant media inventory access");
+  expandedScenarios += 2;
+}
+{
+  const auth = await sessionCookie({ role: "user", permissions: ["media.manage"] });
+  const response = await requestJson("/api/admin/media/inventory", {
+    user: auth.user, cookie: auth.cookie, method: "POST", body: { action: "start" }
+  });
+  assert.equal(response.status, 503, "media.manage passes RBAC and reaches Cloudinary configuration guard");
+  assert.match((await response.json()).error, /Cloudinary Admin API is not configured/i);
   expandedScenarios++;
 }
