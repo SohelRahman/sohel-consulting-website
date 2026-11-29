@@ -14,7 +14,7 @@ The configuration does not contain the Production D1 binding or Production Worke
 
 ## Guarded workflow
 
-Run `.github/workflows/deploy-cloudflare-preview.yml` manually from `current-focus-development` only. It:
+`.github/workflows/deploy-cloudflare-preview.yml` is restricted to `current-focus-development`. It can be started by a push whose commit message contains the exact marker `[deploy-preview]`, or by `workflow_dispatch` when that workflow is available in the Actions UI. Ordinary pushes do not deploy. The workflow:
 
 1. Requires the GitHub Actions secrets `CLOUDFLARE_WORKERS_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; it does not print their values.
 2. Confirms the configured Worker name, Preview D1 name/ID, Preview environment marker and entry point.
@@ -22,7 +22,7 @@ Run `.github/workflows/deploy-cloudflare-preview.yml` manually from `current-foc
 4. Runs the development source validation checks.
 5. Deploys using `wrangler.preview.toml`, not the Production configuration.
 
-The workflow has a hard branch guard and a dedicated concurrency group. It is manual-dispatch only. The existing `.github/workflows/deploy-cloudflare.yml` remains Production-only and must not be used for Preview.
+The workflow has a hard branch guard, an additional job-level trigger condition, and a dedicated concurrency group. It performs an initial Preview-only bootstrap deployment before secret metadata checks when the Worker does not yet exist, then performs the final Preview deployment after source checks and Preview-only secret provisioning. Existing secrets are retained and not rotated. The existing `.github/workflows/deploy-cloudflare.yml` remains Production-only and must not be used for Preview.
 
 ## Required secrets
 
@@ -42,13 +42,17 @@ Application secrets (Admin credentials/session secret and Cloudinary credentials
 
 ## GitHub Actions workflow visibility and dispatch status
 
-GitHub requires a `workflow_dispatch` workflow to exist on the repository's default branch before the Actions UI can manually start it.
+The Preview deployment workflow exists on `current-focus-development`, not on the repository default branch `main`. GitHub's Actions UI generally requires a `workflow_dispatch` workflow to exist on the default branch before it can be manually started from the UI. Do not copy this workflow to `main` merely to expose the manual-dispatch button.
 
-Repository state checked on 2026-11-23:
-- Default branch: `main`.
-- `.github/workflows/audit-preview-d1-migrations.yml` exists on both `main` and `current-focus-development`. Its manual dispatch UI prerequisite is satisfied.
-- `.github/workflows/deploy-cloudflare-preview.yml` exists on `current-focus-development` but is absent from `main`. Its manual dispatch UI prerequisite is not yet satisfied.
-- Do not add the deployment workflow to `main` without separate explicit approval. Do not merge or copy application code to `main`.
+The workflow also has a branch-scoped `push` trigger. A push to `current-focus-development` starts the workflow, but the deployment job proceeds only when the pushed commit message contains the exact marker `[deploy-preview]`. A normal push runs no deployment job. This marker route does not require changing `main`.
+
+The current workflow source enforces all of the following before final deployment:
+- The ref must be `refs/heads/current-focus-development`.
+- The event must be `workflow_dispatch` or a push containing `[deploy-preview]`.
+- The dedicated Preview Worker name, Preview D1 name/ID, and `ENVIRONMENT=preview` marker must match the pinned values.
+- The D1 identity lookup uses `CLOUDFLARE_API_TOKEN`; Wrangler deployment and Worker secret operations use `CLOUDFLARE_WORKERS_API_TOKEN`.
+- Source, CMS revision, MFA and challenge tests run before the final deployment.
+- Preview MFA/session secrets are created only if absent; existing values are not rotated.
 
 ### Read-only Preview migration audit
 
@@ -59,24 +63,25 @@ Start the audit from GitHub Actions:
 4. Select branch `current-focus-development`.
 5. Start the workflow and inspect the complete log.
 
-The audit checks the Cloudflare token, verifies the exact Preview D1 identity and runs `wrangler d1 migrations list --remote`. It contains no migration-apply command and does not write application data. The connected GitHub integration used for this task has no workflow-dispatch operation, so the user must start this read-only run in the GitHub UI.
-
-The last recorded audit, run [#45024256326](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/45024256326), is dated 2026-11-22 and predates migration 0018. It is not evidence of the current 0018 status. A fresh run is required.
+The audit verifies the Cloudflare token, exact Preview D1 identity and remote migration ledger using `wrangler d1 migrations list --remote`. It contains no migration-apply command and does not write application data. If the workflow cannot be manually dispatched from the UI, do not alter `main` to work around that limitation; use only an already-approved, branch-scoped trigger or request the necessary owner action.
 
 ### Separate migration and deployment gates
 
-- If migration 0018 appears as pending, do not deploy the Worker. Review the migration, target identity and recovery plan, then obtain explicit approval before applying it to Preview.
-- If migration 0018 is already applied, record the audit run and exact target evidence.
-- Preview Worker deployment remains separate and requires explicit approval. Its workflow UI prerequisite is currently unresolved because the workflow is absent from `main`.
+- Applying D1 migrations and deploying the Worker are separate operations and require separate authorization.
+- Verify the exact pending migration list, database identity and recovery plan before any migration approval.
+- Preview deployment does not authorize Production deployment, Production D1 changes, merging the development branch, or changing `main`.
 - Never use the Production deployment workflow for Preview.
-- No step here authorizes Production changes, merging, or modifications to `main`.
+- No workflow trigger, marker commit or successful deployment command alone constitutes full runtime acceptance.
 
 Reference: [GitHub Docs — Manually running a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
-## Deployment status
+## Deployment status — verified 2026-11-29
 
-The workflow and isolated configuration are committed to the development branch and development CI passed. The workflow has not been dispatched. No Preview Worker deployment is confirmed. Preview browser acceptance remains pending.
+The latest recorded owner-approved Preview deployment is GitHub Actions run [#46229080518](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229080518) on `current-focus-development`. The deployment used `wrangler.preview.toml`, the dedicated Preview Worker `current-focus-development`, and Preview D1 `consulting-preview-db` (ID `e0317397-77cb-4f36-9d19-2594ff75b0c2`). The Preview-only MFA encryption and session-signing secrets were retained without rotation.
 
+Public HTTP and responsive browser smoke evidence is recorded in [run #46229130084](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46229130084): four public pages were checked, the unauthenticated Admin API was rejected, protected source/configuration paths returned 404, quotation-response privacy headers passed, and the four pages passed 390px/1440px browser smoke. This is limited public-surface acceptance, not authenticated workflow acceptance.
+
+Preview D1 migration `0020_admin_mfa_challenge_state.sql` was applied and verified by [run #46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492). Remaining Preview acceptance includes authenticated MFA lifecycle/replay/recovery tests, limited-role RBAC and data-isolation tests, Page Builder browser workflows, and media/business workflow tests. Production has not been released.
 
 ## 2026-11-23 — Preview migration audit Run #5 result
 
