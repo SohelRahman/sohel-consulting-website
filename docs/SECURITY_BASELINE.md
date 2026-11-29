@@ -179,3 +179,7 @@ The owner reports successful use of the existing Preview Admin account. No addit
 ## 2026-11-29 — Owner-observed Preview MFA status
 
 The owner reports the existing Preview Admin dashboard displays MFA as enabled. Treat this as a configuration-state observation only, not evidence of challenge lifecycle, replay resistance, recovery-code single-use, or session revocation. Keep those controls unaccepted until separately tested. Never collect authentication secrets in chat.
+
+## 2026-11-29 — Owner-confirmed Preview MFA login passed
+
+The owner completed a fresh sign-out/sign-in with the existing Preview Admin account. Password authentication succeeded, the MFA challenge was displayed, a fresh authenticator code was accepted, and the Admin dashboard opened. This confirms the normal Preview MFA login path for the owner’s account. No additional account was created and no credentials or authentication secrets were collected. This does not establish challenge replay/expiry resistance, recovery-code single-use, MFA reset/session revocation, limited-user RBAC, or formal ASVS Level 2 compliance; retain those as open security acceptance items.
