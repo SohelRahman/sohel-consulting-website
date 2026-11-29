@@ -273,3 +273,9 @@ CI identified that the new DELETE self-account test did not reach the route's se
 **Result:** The owner reports successful sign-in and use of the existing Preview Admin account. This verifies that the account-access prerequisite is no longer blocking owner-operated Preview checks.
 
 **Evidence classification:** Owner-reported functional access. It is not an automated authenticated browser test and does not independently prove MFA enrollment state, challenge expiry/replay, recovery-code single-use, reset/session revocation, limited-user RBAC, CMS or Page Builder behavior. Those acceptance items remain open.
+
+## 2026-11-29 — Owner-observed Preview MFA status
+
+**Result:** The owner reports that the existing Preview Admin dashboard displays MFA as enabled.
+
+**Evidence classification:** Owner-observed dashboard status. It does not independently prove successful fresh second-factor authentication, challenge expiration, sequential or concurrent replay rejection, recovery-code single-use, or reset/session revocation. Those tests remain open.
