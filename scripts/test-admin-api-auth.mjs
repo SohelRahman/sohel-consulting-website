@@ -36,6 +36,7 @@ function mockDb(user, { mfaEnabled = true, targetUser = null, activeAdminCount =
           if (sql.includes("RETURNING request_count")) return { request_count: 1 };
           if (sql.includes("COUNT(*) AS total FROM media_assets")) return { total: 0 };
           if (sql.includes("COUNT(*) AS total FROM courses WHERE syllabus_file_url")) return { total: 0 };
+          if (sql.includes("FROM cloudinary_inventory_scans ORDER BY created_at DESC LIMIT 1")) return null;
           if (sql.includes("FROM admin_mfa_credentials WHERE user_id=?")) return mfaEnabled ? { enabled_at: "2026-01-01T00:00:00Z" } : null;
           if (sql.includes("registration_status='pending_review'")) return { n: 2 };
           if (sql.includes("enrollment_status='confirmed'")) return { n: 3 };
@@ -427,7 +428,7 @@ async function requestJson(path, { user, cookie, method = "POST", body = {}, ori
   expandedScenarios++;
 }
 
-console.log(`PASS authenticated Worker Admin API integration: ${expandedScenarios} scenarios`);
+
 
 // Page Builder and Media Library: exercise the real Worker authorization boundary.
 {
@@ -546,3 +547,5 @@ console.log(`PASS authenticated Worker Admin API integration: ${expandedScenario
   assert.match((await response.json()).error, /Cloudinary Admin API is not configured/i);
   expandedScenarios++;
 }
+
+console.log(`PASS authenticated Worker Admin API integration: ${expandedScenarios} scenarios`);
