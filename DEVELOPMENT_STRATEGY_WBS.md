@@ -129,3 +129,7 @@ Added concurrent competing-removal transaction coverage to the last-active-Admin
 - The push-triggered Preview deployment workflow [#46230014931](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46230014931) was **skipped**. No deployment occurred from this diagnostic commit.
 - Authenticated Preview acceptance remains blocked pending a safe, verified test-account path. Next: inspect existing account/bootstrap design and implement a secure owner-controlled Preview-only onboarding path if needed; obtain explicit approval before creating or modifying any Admin account. Then run authenticated MFA enrollment/login, challenge expiry and replay (sequential/concurrent), recovery-code single-use, MFA reset/session revocation, role-boundary and CMS/Page Builder acceptance.
 - No Production operation, secret rotation, `main` update or PR merge occurred.
+
+## 2026-11-29 — Preview Admin access prerequisite cleared
+
+The owner confirmed successful use of the existing Preview Admin account. Mark account-access setup as cleared; do not create another account. Keep the authenticated security and functional acceptance items open: MFA challenge expiry/replay (including concurrent attempts), recovery-code single-use, MFA reset/session revocation, limited-user RBAC, CMS and Page Builder. Owner confirmation is not equivalent to independent runtime evidence. No Production actions are authorized by this checkpoint.
