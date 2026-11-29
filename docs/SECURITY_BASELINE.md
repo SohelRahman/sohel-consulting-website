@@ -183,3 +183,7 @@ The owner reports the existing Preview Admin dashboard displays MFA as enabled. 
 ## 2026-11-29 — Owner-confirmed Preview MFA login passed
 
 The owner completed a fresh sign-out/sign-in with the existing Preview Admin account. Password authentication succeeded, the MFA challenge was displayed, a fresh authenticator code was accepted, and the Admin dashboard opened. This confirms the normal Preview MFA login path for the owner’s account. No additional account was created and no credentials or authentication secrets were collected. This does not establish challenge replay/expiry resistance, recovery-code single-use, MFA reset/session revocation, limited-user RBAC, or formal ASVS Level 2 compliance; retain those as open security acceptance items.
+
+## 2026-11-29 — Page Builder and Media Library RBAC integration coverage
+
+The authenticated Worker-handler suite now tests Page Builder and Media Library permission boundaries: page viewers can read but cannot create; page managers pass the gate to validation; media viewers can read but cannot upload/delete; media managers pass the gate to the Cloudinary configuration check. CI [#46231129170](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46231129170) passed all 22 steps at commit `3cd73f527678772ab2764952d1f534dbfa8eaaa1`. This is mocked-D1 integration evidence, not live Preview authorization verification. Live limited-user role tests, styles permission tests and full data-isolation review remain required.
