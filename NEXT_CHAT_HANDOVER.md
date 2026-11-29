@@ -239,3 +239,7 @@ Added five competing SQLite transaction rounds to `scripts/test-admin-last-admin
 ## 2026-11-29 — Owner confirmed existing Preview Admin access
 
 The owner reports successful sign-in and use of the existing Preview Admin account. No additional Admin account is needed. Treat this as owner-reported access confirmation only; do not infer independent MFA/security acceptance from it. Remaining live acceptance: MFA state confirmation, challenge expiry and sequential/concurrent replay, recovery-code single-use, reset/session revocation, limited-user RBAC, CMS and Page Builder. Keep tests in Preview; do not request passwords, OTPs, recovery codes, cookies or secrets in chat. Destructive account/MFA changes require separate approval. Production remains untouched.
+
+## 2026-11-29 — Preview MFA status confirmed by owner
+
+The owner reports that the existing Preview Admin dashboard shows MFA as enabled. This is owner-observed status only; it does not prove a fresh MFA login flow or challenge expiry/replay, recovery-code single-use, reset/session revocation. Keep these live acceptance checks open. Do not request secrets or perform destructive account/MFA actions without separate approval.
