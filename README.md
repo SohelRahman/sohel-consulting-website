@@ -243,3 +243,7 @@ The owner has successfully signed out and signed back in to the Preview Admin us
 ## 2026-11-29 — RBAC integration coverage update
 
 The authenticated Worker API test suite now includes Page Builder and Media Library allow/deny scenarios in addition to existing course, registration, inquiry, chat, CMS and account-management tests. Development CI [#46231129170](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46231129170) passed all 22 steps. These tests use mocked D1 and are not live Preview authorization acceptance. See `docs/TEST_REPORT.md` and `docs/SECURITY_BASELINE.md`.
+
+## 2026-11-29 — Page Styles RBAC handler coverage added
+
+Expanded authenticated Worker API integration tests for Page Styles. A limited user with `styles.view` can read `/api/admin/page-styles` but receives 403 when attempting a write. A limited user with `styles.manage` passes the authorization gate and reaches supported-element validation (400) using an invalid key, so no style write is performed. The route permission contract now checks the actual POST method used by the handler. CI [#46231667995](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46231667995) passed all 25 steps at commit `ed2fbff9d6b6f12c90f86981bfeefbb722333e20`. Tests use synthetic signed sessions and mocked D1; they do not establish live Preview limited-user behavior or data isolation. No real account/role, Preview/Production resource, secret, `main` or PR state was changed.
