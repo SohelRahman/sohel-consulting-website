@@ -1,6 +1,6 @@
-## 2026-11-29 — Preview migration audit gate
+## 2026-11-29 — Preview migration 0020 applied
 
-Read-only audit [#46228349111](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228349111) passed. Remote Preview migration ledger reports `0020_admin_mfa_challenge_state.sql` as pending; 0019 is present. Target identity and Cloudflare token were verified. No remote mutation or deployment occurred. WBS 3.0 remains source-implemented but not Preview-accepted. Next dependency is explicit approval to apply 0020 to Preview, then separately approve Preview deployment and complete authenticated MFA/RBAC acceptance. Production is not in scope.
+Workflow [#46228901492](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46228901492) applied exactly `0020_admin_mfa_challenge_state.sql` to the dedicated Preview D1 database after verifying it was the only pending migration. The post-apply remote check reported no migrations to apply. WBS 3.0 is now schema-migrated on Preview but is not runtime-accepted. Next dependency: separate explicit approval for Preview Worker deployment, followed by authenticated MFA enrollment/login, sequential/concurrent replay, recovery-code single-use, reset/revocation and RBAC acceptance. Production is not in scope.
 
 
 
