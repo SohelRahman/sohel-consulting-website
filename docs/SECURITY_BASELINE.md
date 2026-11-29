@@ -175,3 +175,7 @@ Development validation [#46225452389](https://github.com/SohelRahman/sohel-consu
 ## 2026-11-29 — Preview Admin access checkpoint
 
 The owner reports successful use of the existing Preview Admin account. No additional account should be created. This is access confirmation only, not proof of MFA lifecycle or authorization security. Keep challenge expiry/replay, recovery-code single-use, session revocation, limited-user RBAC and CMS/Page Builder authorization acceptance open until separately evidenced. Never request or record passwords, TOTP values, recovery codes, session cookies, or secret material in project documentation or chat. MFA reset, recovery-code consumption, account changes and role changes require explicit approval.
+
+## 2026-11-29 — Owner-observed Preview MFA status
+
+The owner reports the existing Preview Admin dashboard displays MFA as enabled. Treat this as a configuration-state observation only, not evidence of challenge lifecycle, replay resistance, recovery-code single-use, or session revocation. Keep those controls unaccepted until separately tested. Never collect authentication secrets in chat.
