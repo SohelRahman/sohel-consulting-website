@@ -65,7 +65,7 @@ Complete engineering and acceptance in gated workstreams. Keep the bilingual web
 | 3.0 | Authentication and MFA | Enrollment, challenge, fresh MFA login, recovery-code single use, throttling, session revocation | Source implemented; Preview acceptance incomplete |
 | 4.0 | RBAC | Positive/negative permission tests for Admin and limited roles, including direct API calls | Source review/tests exist; live acceptance incomplete |
 | 5.0 | CMS integrity | Two-session concurrent edits, stale revision HTTP 409, revision increments, history/audit consistency | Source implemented; live acceptance pending |
-| 6.0 | Page Builder and Media | Create/edit/preview/publish/delete, Cloudinary upload, folder permissions, media inventory and access controls | Runtime acceptance pending |
+| 6.0 | Page Builder and Media | Create/edit/preview/publish/delete, Cloudinary upload, folder permissions, media inventory and access controls | Local Worker/D1 lifecycle and rollback integration passed; live Preview authorization/media/browser acceptance pending |
 | 7.0 | Business workflows | Courses, pricing/discounts, registrations, inquiries, quotations, enrollment and chat | End-to-end Preview acceptance pending |
 | 8.0 | Public website quality | English/Bangla routes, navigation, responsive layouts, accessibility, SEO, performance and browser console | Basic HTTP/responsive smoke passed; broader acceptance pending |
 | 9.0 | Security verification | OWASP ASVS Level 2 requirement-by-requirement assessment and remediation | Not complete |
@@ -233,3 +233,8 @@ Follow-up review found the authenticated Worker test mock did not recognize the 
 - Added the integration test to `.github/workflows/validate-development.yml`.
 - The test does not connect to Preview or Production and performs no live database writes. Its D1 mock verifies handler orchestration and expected batch effects, not Cloudflare D1 engine behavior; SQLite lifecycle tests remain the independent transaction/rollback check.
 - CI verification for the new workflow step is pending at the time of this documentation update. Do not treat this milestone as fully CI-accepted until the latest push and PR runs complete successfully.
+## 2026-11-29 — Page Builder actual local Worker/D1 integration
+
+WBS 6.0 gained a real local runtime test path: Wrangler starts `src/worker.js` with a dedicated test config and isolated D1 state. Full migrations are applied locally; Worker requests and direct SQL assertions cover draft lifecycle, publish snapshot, deletion cleanup, rollback after injected database failures, concurrent edits, unique slug, missing-page behavior and language immutability. The existing contract has no Page Builder revision check: both concurrent writes succeed and one complete serialized D1 update remains. No conflict status or ordering policy is added.
+
+Validation locally passed with Wrangler 4.169.0. The suite is now part of development CI. It does not mutate or certify Preview/Production. Remaining acceptance is live Preview Page Builder/RBAC/browser verification under a separately approved plan; local tests do not replace it.

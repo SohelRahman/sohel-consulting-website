@@ -847,3 +847,7 @@ This is direct GitHub Actions execution evidence for the Preview D1 migration le
 - Added CI capture of compiler/tool versions, dependency/license inventory and SHA-256 checksums for generated WASM/binding artifacts.
 - Audit and provenance CI is running; no clean audit result or artifact evidence is claimed yet.
 - No application authentication, D1 or Production resources changed.
+## 2026-11-29 — Page Builder local Worker/D1 integration coverage
+
+- Added an isolated Wrangler local D1 suite for actual Page Builder Worker handlers, covering lifecycle persistence, cleanup, rollback, concurrent writes, duplicate/missing slugs and language immutability.
+- Wired the suite into development validation with Wrangler pinned and installed in runner temp. No Preview/Production database or deployment is used.

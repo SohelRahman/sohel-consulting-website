@@ -54,7 +54,7 @@ The isolated runtime's 11 non-zero route-level invocation CPU samples were 44–
 
 # Security Baseline — Sohel Consulting Website
 
-**Updated:** 2026-11-27  
+**Updated:** 2026-11-29
 **Scope:** Website, Cloudflare Worker, D1, Admin authentication/authorization, CMS, media and release operations.  
 **Status:** Baseline and gap register; not a completed penetration test or ASVS certification.
 
@@ -271,3 +271,8 @@ Follow-up review found the authenticated Worker test mock did not recognize the 
 - Added the integration test to `.github/workflows/validate-development.yml`.
 - The test does not connect to Preview or Production and performs no live database writes. Its D1 mock verifies handler orchestration and expected batch effects, not Cloudflare D1 engine behavior; SQLite lifecycle tests remain the independent transaction/rollback check.
 - CI verification for the new workflow step is pending at the time of this documentation update. Do not treat this milestone as fully CI-accepted until the latest push and PR runs complete successfully.
+## 2026-11-29 — Page Builder local integration evidence
+
+Added actual Worker-handler tests against a disposable Wrangler local D1 database using a test-only config/database ID and the repository migration chain. Direct local D1 assertions cover Page Builder persistence, CMS/version deletion, injected transaction failures, concurrent saves, duplicate slugs, missing-page behavior, and language immutability. The Page Builder update handler has no revision token; concurrent writes both succeed, with one complete D1 batch update retained. The test does not assert optimistic conflict handling or add a new policy.
+
+The suite uses explicit local-mode CLI options, blanks Cloudflare API credentials for child processes, and removes its unique temp persistence state. It does not access Preview/Production and is not live Preview authorization or security acceptance. Keep the existing live Preview RBAC, data-isolation, and browser acceptance items open.

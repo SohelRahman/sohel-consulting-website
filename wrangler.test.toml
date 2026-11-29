@@ -1,0 +1,20 @@
+name = "page-builder-local-integration"
+main = "src/worker.js"
+compatibility_date = "2026-11-12"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+not_found_handling = "404-page"
+html_handling = "none"
+run_worker_first = ["/", "/api/*", "/admin", "/src/*", "/migrations/*"]
+
+[vars]
+ENVIRONMENT = "test"
+SESSION_SECRET = "page-builder-local-test-only-session-secret"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "page-builder-local-integration"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"

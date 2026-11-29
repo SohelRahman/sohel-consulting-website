@@ -29,7 +29,7 @@ Do not run migration or deployment commands against Production while developing.
 
 ## Validation commands
 
-The current GitHub Actions workflow runs:
+The current GitHub Actions workflow also runs authenticated handler tests, source-contract tests, SQLite tests, and the Page Builder actual Worker/local D1 integration suite. The core syntax/site checks are:
 
 ```sh
 node --input-type=module --check < src/worker.js
@@ -64,15 +64,16 @@ These checks cover JavaScript syntax and the repository's HTML/local-link/inline
 Any change to routes, database schema, secrets, environment configuration, user-facing behavior, deployment or testing must update the corresponding document and `CHANGELOG.md`.
 
 
-### CMS planning and implementation gate
+### CMS and Page Builder implementation status
 
-Stages 6–8 CMS work is currently documentation/planning only. Before implementation:
-1. Read `docs/CHATGPT_PROJECT_CONTEXT.md` and `docs/CMS_ADMIN_UI_WORKFLOW.md`.
-2. Obtain explicit Stage 6 schema approval.
-3. Verify the Preview D1 migration history, schema, relevant record counts and foreign keys.
-4. Re-inspect the current Worker, Admin Panel and page-builder implementation.
-5. Implement and test only on `current-focus-development` and the dedicated Preview D1 database.
-6. Preserve existing public appearance, existing APIs and operational modules during gradual migration.
-7. Do not touch Production without separate explicit approval.
+The bilingual static-page CMS, custom Page Builder, page styles and their current Worker routes are implemented in the development branch. Treat the route handlers and migrations as the source of implementation truth; older planning documents may describe earlier proposed stages. Review `docs/WEBSITE_CMS_IMPLEMENTATION.md`, `docs/ARCHITECTURE.md`, and `docs/PROJECT_MASTER_STATUS.md` for current scope and evidence.
 
-Do not treat proposed CMS endpoints, tables or permissions in the planning documents as implemented.
+Run the Page Builder integration suite with Wrangler 4.169.0 available as `wrangler` (or set `WRANGLER_BIN`):
+
+```sh
+node scripts/test-page-builder-d1.mjs
+```
+
+It uses `wrangler.test.toml`, applies repository migrations to a fresh local D1 database, exercises actual Worker handlers, and removes the per-run temporary state. Do not replace this runtime suite with the existing mock or SQLite-model tests. The test runs with explicit `--local` flags and makes no Preview/Production calls. Local results are not Preview acceptance. Page Builder concurrent edits currently have no revision-token conflict response; both can succeed, with the last D1 batch to commit retained.
+
+Preview and Production remain separate environments. Do not run migrations or deployment commands against either as part of local development; any remote operation follows its own authorization and target-verification requirements.

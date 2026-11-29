@@ -327,3 +327,12 @@ Follow-up review found the authenticated Worker test mock did not recognize the 
 - Added the integration test to `.github/workflows/validate-development.yml`.
 - The test does not connect to Preview or Production and performs no live database writes. Its D1 mock verifies handler orchestration and expected batch effects, not Cloudflare D1 engine behavior; SQLite lifecycle tests remain the independent transaction/rollback check.
 - CI verification for the new workflow step is pending at the time of this documentation update. Do not treat this milestone as fully CI-accepted until the latest push and PR runs complete successfully.
+## 2026-11-29 — Page Builder actual Worker and local D1 integration
+
+Added `scripts/test-page-builder-d1.mjs` and the isolated `wrangler.test.toml` configuration. The suite runs actual `src/worker.js` Page Builder handlers through Wrangler against disposable local D1, applying the repository migration chain and querying the database to verify persistence and rollback. It covers create/save/publish/delete, CMS and version cleanup, injected D1 failures, duplicate and missing slugs, immutable language, and concurrent requests. The current contract accepts both concurrent edits and retains one complete committed update; Page Builder does not use a revision token, so the test does not expect a conflict response or select which editor wins.
+
+The workflow installs Wrangler 4.169.0 into the runner temp directory and runs the local D1 suite. Each run uses `--local`, a test-only database binding, and a unique temporary persistence directory that is removed during cleanup. This evidence is local Worker/D1 runtime coverage only; it does not establish Preview acceptance.
+
+## 2026-11-29 — Page Builder local Worker/D1 integration suite
+
+Added an isolated Wrangler local D1 test path for the actual Worker handlers. It applies the repository migrations, creates only a test-only MFA-enabled account in the disposable local database, and asserts page/CMS/version/audit state directly through Wrangler D1 queries after requests. The scenarios cover create/save/publish/delete, injected create/delete rollback, concurrent updates according to the current no-revision-token contract, duplicate slugs, missing pages, and language immutability. The test uses no remote flags, clears Cloudflare API token/account ID from child processes, and cleans the uniquely named temp state directory. Local results do not imply Preview or Production acceptance.

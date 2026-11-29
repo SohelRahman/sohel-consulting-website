@@ -36,6 +36,12 @@ jobs:
         run: node scripts/test-admin-api-auth.mjs
       - name: Page Builder Worker mutation integration tests
         run: node scripts/test-page-builder-worker.mjs
+      - name: Install isolated Wrangler CLI for local D1 tests
+        run: npm install --prefix "$RUNNER_TEMP/page-builder-wrangler" --no-save --no-package-lock wrangler@4.169.0
+      - name: Page Builder actual Worker and local D1 integration tests
+        run: node scripts/test-page-builder-d1.mjs
+        env:
+          WRANGLER_BIN: ${{ runner.temp }}/page-builder-wrangler/node_modules/.bin/wrangler
       - name: Admin last-active guard SQLite atomicity tests
         run: python3 scripts/test-admin-last-admin-sqlite.py
       - name: Check CMS write atomicity contract

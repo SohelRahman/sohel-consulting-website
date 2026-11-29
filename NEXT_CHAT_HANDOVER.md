@@ -335,3 +335,8 @@ Follow-up review found the authenticated Worker test mock did not recognize the 
 - Added the integration test to `.github/workflows/validate-development.yml`.
 - The test does not connect to Preview or Production and performs no live database writes. Its D1 mock verifies handler orchestration and expected batch effects, not Cloudflare D1 engine behavior; SQLite lifecycle tests remain the independent transaction/rollback check.
 - CI verification for the new workflow step is pending at the time of this documentation update. Do not treat this milestone as fully CI-accepted until the latest push and PR runs complete successfully.
+## 2026-11-29 — Page Builder local Worker/D1 integration suite
+
+Added `wrangler.test.toml` and `scripts/test-page-builder-d1.mjs`. The suite runs real Worker handlers using Wrangler local mode and actual local D1 with migrations 0001–0020. It checks create/save/publish/delete, CMS/version/audit persistence and cleanup, injected D1 batch failures and rollback, duplicate slug, missing-page update/delete, immutable language, and concurrent updates. The current Worker has no Page Builder optimistic-concurrency token; both concurrent requests return success and the final row is one whole committed request. The test does not invent a 409 conflict policy.
+
+Each run uses a fresh directory under the OS temp directory, a test-only DB binding ID, explicit `--local` on D1 operations and Worker startup, and removes the directory after stopping Wrangler. Child processes receive blank Cloudflare API credentials. GitHub validation installs Wrangler 4.169.0 in runner temp and runs the suite. This is local runtime evidence; no Preview/Production D1 mutation or acceptance is claimed. CI for the change must be checked after push.

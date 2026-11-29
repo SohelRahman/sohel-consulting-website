@@ -64,16 +64,16 @@ The static-page CMS extends the existing architecture without replacing static p
 The CMS intentionally excludes forms, dynamic course records, registration records, chat, analytics and other interactive/operational data. It does not replace the custom Pages builder or Page Styles module. See [CMS implementation](WEBSITE_CMS_IMPLEMENTATION.md) and [API reference](API.md).
 
 
-## Administrator authentication and MFA status
+## Administrator authentication and MFA enforcement
 
-The current development source implements password-only administrator authentication. Password hashes use PBKDF2-HMAC-SHA-256; signed eight-hour sessions are carried in an HttpOnly, Secure, SameSite=Strict cookie and checked against D1 account state and `session_version`. Admin mutations require same-origin validation and Worker-side RBAC.
+The current Worker enforces a completed MFA credential for authenticated administrator sessions. Password verification issues a short-lived, purpose-bound enrollment or verification challenge; an eight-hour signed session is issued after enrollment or second-factor verification. Sessions are checked against D1 account state and `session_version`. Mutations use same-origin validation and server-side RBAC.
 
-**MFA is not implemented yet.** Do not describe administrator login as MFA-protected. The planned TOTP enrollment, short-lived challenge, encrypted seed storage, replay prevention and recovery-code design is documented in [Administrator Authentication and MFA Security Assessment](ADMIN_AUTH_MFA_SECURITY_ASSESSMENT.md).
+TOTP secrets are encrypted with AES-256-GCM using `MFA_ENCRYPTION_KEY` and user-ID-bound additional authenticated data. Conditional D1 updates reject TOTP replay; recovery codes are salted, hashed and consumed once. Migration `0019_admin_mfa.sql` defines MFA credentials and recovery codes. Migration `0020_admin_mfa_challenge_state.sql` adds persisted single-use challenge state and factor-claim fields. See [Configuration and Secrets](CONFIGURATION.md), [Testing and QA](TESTING.md), and the [MFA security assessment](ADMIN_AUTH_MFA_SECURITY_ASSESSMENT.md).
 
-## Administrator MFA enforcement
+The current project status records migration 0020 applied to dedicated Preview D1 and the development Worker deployed to Preview. That deployment evidence does not establish authenticated MFA lifecycle or RBAC acceptance; those runtime checks remain open. Production resources are separate and out of scope for development.
 
-The administrator API now requires a completed MFA credential for every authenticated session. Password verification issues only a short-lived, purpose-bound enrollment or verification challenge. A full eight-hour session is issued only after TOTP enrollment or second-factor verification.
+## Custom Page Builder persistence and concurrency
 
-TOTP secrets are encrypted with AES-256-GCM using the dedicated `MFA_ENCRYPTION_KEY` secret and user-ID-bound additional authenticated data. A conditional D1 counter update rejects TOTP replay. Recovery codes are individually salted and hashed, then consumed once. MFA enrollment increments the account session version to invalidate pre-MFA sessions. See [Configuration and Secrets](CONFIGURATION.md), [Testing and QA](TESTING.md), and the [MFA security assessment](ADMIN_AUTH_MFA_SECURITY_ASSESSMENT.md).
+`src/worker.js` serves the protected `/api/admin/pages` create, list, preview, update/publish and delete handlers. Page create/update/delete and their associated audit, CMS registration and version-history operations use D1 batches. Migrations `0005_pages.sql`, `0012_bilingual_static_cms.sql`, and later CMS migrations define the persisted tables and constraints. Page deletion removes associated CMS content and static-content versions in the same batch.
 
-Migration `0019_admin_mfa.sql` and a separate Preview runtime encryption secret are required before deploying the new Worker. Neither has been applied/configured by the source implementation change.
+Page Builder updates constrain the write by slug and the immutable language selected at creation. The handler does not use an optimistic revision token: concurrent valid writes can both succeed, and the last D1 batch to commit is reflected in the page row. CMS content revision handling is separate and does not add a Page Builder conflict policy. `scripts/test-page-builder-d1.mjs` exercises actual Worker handlers against disposable local D1 with the migration chain; it does not access or certify Preview/Production.
