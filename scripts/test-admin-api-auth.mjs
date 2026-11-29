@@ -571,3 +571,26 @@ console.log(`PASS authenticated Worker Admin API integration: ${expandedScenario
   assert.equal(response.status, 400, "content.manage passes authorization and reaches site-content validation");
   expandedScenarios++;
 }
+
+ 
+// CMS archive, restore and version-restore mutations require content.manage.
+for (const [route, body, label] of [
+  ["/api/admin/cms/delete", { page: "home", language: "en", key: "hero.title", revision: 0 }, "archive"],
+  ["/api/admin/cms/restore", { page: "home", language: "en", key: "hero.title", revision: 0 }, "restore"],
+  ["/api/admin/cms/restore-version", { page: "home", language: "en", key: "hero.title", versionId: 0, revision: 0 }, "restore version"]
+]) {
+  const auth = await sessionCookie({ role: "user", permissions: ["content.view"] });
+  const denied = await requestJson(route, { user: auth.user, cookie: auth.cookie, method: "POST", body });
+  assert.equal(denied.status, 403, "content.view cannot " + label);
+  expandedScenarios++;
+}
+for (const [route, body, label] of [
+  ["/api/admin/cms/delete", { page: "home", language: "en", key: "hero.title", revision: 0 }, "archive"],
+  ["/api/admin/cms/restore", { page: "home", language: "en", key: "hero.title", revision: 0 }, "restore"],
+  ["/api/admin/cms/restore-version", { page: "home", language: "en", key: "hero.title", versionId: 0, revision: 0 }, "restore version"]
+]) {
+  const auth = await sessionCookie({ role: "user", permissions: ["content.manage"] });
+  const allowed = await requestJson(route, { user: auth.user, cookie: auth.cookie, method: "POST", body });
+  assert.equal(allowed.status, 400, "content.manage reaches " + label + " validation without writing");
+  expandedScenarios++;
+}
