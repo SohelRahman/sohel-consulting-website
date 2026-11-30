@@ -488,3 +488,6 @@ Executed command set for this rerun:
 - Python 3.13.17 commands passed: `test-admin-last-admin-sqlite.py`, `test-page-builder-sqlite.py`, `test-cms-revision-sqlite.py`, and `test-admin-mfa-challenge.py` (4/4).
 - `Get-Content -Raw src/worker.js | node --input-type=module --check`, `node --check assets/site.js`, and `node --check` on both modified D1 runners passed; `git diff --check` passed.
 - Ruby and PyYAML were unavailable, so the workflow YAML parse step was not reproduced locally.
+
+
+Local test-runner commit: 6b6484e2146ca009940a5f464844e1632e4f87d7 (parent 4825243969531a9c1ffa6da9b7dfd0e17078a9df). It is present only on local current-focus-development; the fetched GitHub branch remains d15fc2cdb2455974a97d5cfad9f47174a90d67db and the local branch is 7 commits ahead. No push was made and no CI run exists for this local commit.
