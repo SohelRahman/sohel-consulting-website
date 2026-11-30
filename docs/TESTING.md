@@ -822,3 +822,11 @@ Next priority: synchronize only after a separately authorized push; then verify 
 
 
 Local test-runner commit: 6b6484e2146ca009940a5f464844e1632e4f87d7 (parent 4825243969531a9c1ffa6da9b7dfd0e17078a9df). It is present only on local current-focus-development; the fetched GitHub branch remains d15fc2cdb2455974a97d5cfad9f47174a90d67db and the local branch is 7 commits ahead. No push was made and no CI run exists for this local commit.
+
+## 2026-11-30 — Post-sync CI and public Preview checks
+
+The branch was synchronized at `db1ad1c6cf31b9c4008865b3c2f5e0c7abb94f69`. Development workflow [run #2099](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/46362917882) passed; Preview deploy #678, Preview smoke #660, diagnostic #139 and benchmark #562 were skipped. PR #1 remained draft/unmerged and its head updated; no separate PR validation run for this SHA was present at review time.
+
+Read-only public Preview browser observations: English/Bangla homepages and Admin login shell rendered. Direct unauthenticated `/api/admin/courses` showed an authentication-required message. Tokenless quotation-response showed an expired/already-used message. At 390×844 and 1440×900 browser viewports, the homepage had no horizontal overflow; keyboard Tab displayed focus on the skip link. The served Preview commit was not verified; these checks do not validate `db1ad1c`. No credentials were entered and no forms or database records were changed.
+
+The standalone Playwright script could not run because `python.exe` resolved to an inaccessible Microsoft Store shim. Authenticated MFA/RBAC, Page Builder/media, and full browser workflows remain pending pending an authorized synthetic limited-role identity and verification that Preview serves the reviewed source. No Preview deployment/migration or Production action was performed.
