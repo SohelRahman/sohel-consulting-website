@@ -296,7 +296,9 @@ try {
 } finally {
   if (devProcess && devProcess.exitCode === null) {
     if (process.platform === "win32" && devProcess.pid) {
+      const exited = new Promise(resolvePromise => devProcess.once("exit", resolvePromise));
       spawnSync("taskkill", ["/PID", String(devProcess.pid), "/T", "/F"], { stdio: "ignore" });
+      await Promise.race([exited, delay(10000)]);
     } else {
       devProcess.kill("SIGTERM");
       await Promise.race([new Promise(resolvePromise => devProcess.once("exit", resolvePromise)), delay(5000)]);

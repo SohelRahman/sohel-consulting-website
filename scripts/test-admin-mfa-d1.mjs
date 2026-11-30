@@ -556,15 +556,26 @@ async function testViewerRbac(url) {
 
 async function testConcurrentChallengeRaces(url) {
   const fixtures = testUsers.filter(fixture => fixture.id.startsWith("mfa-race-user-"));
-  const raceResults = await Promise.all(fixtures.map(async (fixture, index) => {
+  const raceCases = [];
+  for (const fixture of fixtures) {
     const challenge = await login(url, fixture);
     const payload = challengeData(challenge.cookie);
     const { code, counter } = await freshTotp(fixture);
+    raceCases.push({ fixture, challenge, payload, code, counter });
+  }
+
+  const raceOutcomes = await Promise.all(raceCases.map(({ challenge, code }, index) => {
     const pairIp = `203.0.113.${100 + index}`;
-    const outcomes = await Promise.all([
+    return Promise.all([
       mfaVerify(url, challenge.cookie, { code }, pairIp),
       mfaVerify(url, challenge.cookie, { code }, pairIp)
     ]);
+  }));
+
+  const raceResults = [];
+  for (const [index, race] of raceCases.entries()) {
+    const { fixture, payload, counter } = race;
+    const outcomes = raceOutcomes[index];
     const statuses = outcomes.map(response => response.status);
     assert.equal(statuses.filter(status => status === 200).length, 1, "exactly one concurrent request may receive a full session");
     const loser = statuses.find(status => status !== 200);
@@ -574,8 +585,8 @@ async function testConcurrentChallengeRaces(url) {
     assert.equal(Number((await row(`SELECT last_totp_counter FROM admin_mfa_credentials WHERE user_id=${quote(fixture.id)}`)).last_totp_counter), counter);
     await assertAuditCount(fixture, "admin_mfa_verified", 1);
     await assertAuditCount(fixture, "admin_mfa_verification_failed", loser === 409 ? 1 : 0);
-    return loser;
-  }));
+    raceResults.push(loser);
+  }
   assert.ok(raceResults.includes(409), "parallel local Worker/D1 requests must exercise conditional-batch race rejection in at least one fixture pair");
   console.log(`PASS concurrent HTTP challenge races: ${raceResults.filter(status => status === 409).length} conditional-batch loser(s), ${raceResults.filter(status => status === 401).length} early-reader loser(s); one factor and session per challenge`);
 }
