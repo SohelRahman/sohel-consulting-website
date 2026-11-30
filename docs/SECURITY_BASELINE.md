@@ -358,3 +358,7 @@ Next priority: synchronize only after a separately authorized push; then verify 
 
 
 Local test-runner commit: 6b6484e2146ca009940a5f464844e1632e4f87d7 (parent 4825243969531a9c1ffa6da9b7dfd0e17078a9df). It is present only on local current-focus-development; the fetched GitHub branch remains d15fc2cdb2455974a97d5cfad9f47174a90d67db and the local branch is 7 commits ahead. No push was made and no CI run exists for this local commit.
+
+## 2026-11-30 — Acceptance and synchronization boundary
+
+No Preview/Production credentials, account state, databases, secrets or deployments were changed in this local milestone. Cloudflare Workers Builds dashboard inspection found no connected Git repository for Worker `current-focus-development`; ordinary Git pushes therefore do not independently deploy through Workers Builds. Separate GitHub Actions Preview deployment remains marker/dispatch gated, production deployment is manual only, and D1/secret workflows with push triggers are path-filtered to their own workflow files. Do not infer Preview acceptance from local Worker/D1 tests or remote CI. Authenticated acceptance requires pre-authorized synthetic Preview accounts and exact target verification; no MFA reset or credential change is authorized. Production changes and data remain prohibited.

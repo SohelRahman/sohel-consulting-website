@@ -334,3 +334,11 @@ Next priority: synchronize only after a separately authorized push; then verify 
 
 
 Local test-runner commit: 6b6484e2146ca009940a5f464844e1632e4f87d7 (parent 4825243969531a9c1ffa6da9b7dfd0e17078a9df). It is present only on local current-focus-development; the fetched GitHub branch remains d15fc2cdb2455974a97d5cfad9f47174a90d67db and the local branch is 7 commits ahead. No push was made and no CI run exists for this local commit.
+
+## 2026-11-30 — Synchronization and acceptance checkpoint
+
+- Local `current-focus-development`: clean at `e421ba267dd074c8da9da7a1851f1e5a8cc814f4`; eight commits ahead of last verified remote `d15fc2cdb2455974a97d5cfad9f47174a90d67db`. Merge `7ef7f4600942836c20215398fbc8e79a1498b946` contains expected remote and local parent histories. Recheck remote before push.
+- Local verification: actual Worker/local-D1 MFA and Page Builder runners; 14/14 non-D1 Node scripts; 4/4 Python SQLite suites; JS syntax and site validation (29 HTML files). Remote CI on `d15fc2...` succeeded for development and PR; it does not validate local commits.
+- Cloudflare Workers Builds for Worker `current-focus-development` showed “Git repository — Connect”. Ordinary push does not deploy through that integration; GitHub Preview deployment job requires `[deploy-preview]` or explicit dispatch. Targeted migration/secret workflow push triggers are restricted to their own workflow files. Preview and Production remain untouched.
+- Actions: repository is public and validation uses standard `ubuntu-latest`; paid hosted-runner charges are not expected. Account-level remaining minutes were unavailable through connected repository access.
+- Remaining acceptance: post-sync CI for exact SHA, authorized Preview MFA/recovery/reset/RBAC/API checks, Page Builder/media browser workflows, mobile/keyboard checks. No authorized least-privilege account is confirmed. No live acceptance claim.

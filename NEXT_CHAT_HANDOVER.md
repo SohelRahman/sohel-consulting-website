@@ -424,3 +424,11 @@ Next priority: synchronize only after a separately authorized push; then verify 
 
 
 Local test-runner commit: 6b6484e2146ca009940a5f464844e1632e4f87d7 (parent 4825243969531a9c1ffa6da9b7dfd0e17078a9df). It is present only on local current-focus-development; the fetched GitHub branch remains d15fc2cdb2455974a97d5cfad9f47174a90d67db and the local branch is 7 commits ahead. No push was made and no CI run exists for this local commit.
+
+## 2026-11-30 — Development synchronization and Preview acceptance gate
+
+Start from local `current-focus-development` at `e421ba267dd074c8da9da7a1851f1e5a8cc814f4`; it was clean and eight commits ahead of remote `d15fc2cdb2455974a97d5cfad9f47174a90d67db`. Merge `7ef7f4600942836c20215398fbc8e79a1498b946` includes the expected remote tip and prior local head. Check whether GitHub moved before any normal push. PR #1 was last verified open, draft and unmerged, with head `d15fc2c...`; verify again after synchronization.
+
+Local actual Worker/local-D1 MFA and Page Builder suites passed using isolated, cleaned temporary resources. Fourteen Node scripts and four Python SQLite suites passed, as did syntax and site validation (29 HTML files). CI success is only known for `d15fc2...`: development #46249533703 and PR #46249535478 succeeded; Preview deploy #46249533708 skipped. Current local commits have not been validated in CI.
+
+Cloudflare Workers Builds dashboard showed no Git repository connected for Worker `current-focus-development`. Ordinary pushes do not meet the `[deploy-preview]` workflow condition; other Preview workflows are guarded by markers or narrowly filtered paths. Production workflow is manual only. Public-repository `ubuntu-latest` runner usage is not expected to incur paid Actions charges; exact account budget was not exposed. No authenticated Preview acceptance has been performed. Use only already authorized Preview test identities. Do not reset/change credentials or MFA without explicit authorization. If no limited-role identity exists, require owner setup with only `dashboard.view` and `courses.view`. Next: finish push safety checks, sync normally if remote unchanged, verify CI, then perform authorized Preview checks without deployment or migration.

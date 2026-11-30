@@ -51,3 +51,9 @@ Do not merge a pull request, trigger Production deployment or modify Production 
 ## Rollback
 
 The exact rollback method depends on the Cloudflare deployment/version state and any database migrations included in the release. Before deployment, identify the previous Worker version and whether the migration is backward-compatible. Do not assume rolling back Worker code reverses D1 schema/data changes. For destructive database changes, prepare a tested recovery plan before deployment.
+
+## Synchronization checkpoint — 2026-11-30
+
+The local development branch was clean at `e421ba267dd074c8da9da7a1851f1e5a8cc814f4`, eight commits ahead of the last verified remote `d15fc2cdb2455974a97d5cfad9f47174a90d67db`. The merge commit includes both the previous local head and remote tip. Check the live remote SHA again before synchronizing.
+
+Cloudflare Workers Builds for Worker `current-focus-development` showed **Git repository — Connect**; no repository is connected there. The independent GitHub Actions Preview deployment workflow is push-triggered but its job requires `[deploy-preview]` or explicit dispatch. Other sensitive push workflows are filtered to their own workflow files or guarded by distinct markers. Production deployment is `workflow_dispatch` only. No deployment occurred during this checkpoint. A normal documentation push does not authorize a Preview deployment, migration or Production operation. The repository is public and validation uses standard `ubuntu-latest`; paid Actions use is not expected, but account-level remaining balance was unavailable through connected repository access.
