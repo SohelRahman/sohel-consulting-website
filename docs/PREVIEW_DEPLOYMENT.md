@@ -230,3 +230,9 @@ Next priority: synchronize only after a separately authorized push; then verify 
 
 
 Local test-runner commit: 6b6484e2146ca009940a5f464844e1632e4f87d7 (parent 4825243969531a9c1ffa6da9b7dfd0e17078a9df). It is present only on local current-focus-development; the fetched GitHub branch remains d15fc2cdb2455974a97d5cfad9f47174a90d67db and the local branch is 7 commits ahead. No push was made and no CI run exists for this local commit.
+
+## 2026-12-24 — SC-DEV-002 Preview build reconciliation
+
+Development SHA `48bd4abd7817e03c57bacc3de5414da07471a911` has a successful Cloudflare Workers & Pages status check named `Workers Builds: consulting`. Its details identify a branch Preview build for `current-focus-development` under Worker `consulting`. This is distinct from `.github/workflows/deploy-cloudflare-preview.yml`, which uses `wrangler.preview.toml` and targets the separate Worker `current-focus-development`. The dedicated GitHub Actions deployment [#680](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/51635451541) and runtime smoke [#662](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/51635451707) were skipped. Do not treat the Cloudflare branch build as proof of the separate Worker deployment or authenticated runtime acceptance.
+
+Before authenticated tests, verify which Preview URL/Worker is canonical, capture its exact deployed version/source SHA, and run a fresh read-only Preview D1 migration audit. No deployment, D1 migration, database write, or secret operation was performed for this checkpoint.

@@ -1,4 +1,5 @@
 name: Audit Cloudflare Preview D1 migrations (read-only)
+# SC-DEV-002: read-only audit; workflow-file changes on current-focus-development trigger a fresh Preview ledger check.
 
 on:
   workflow_dispatch:

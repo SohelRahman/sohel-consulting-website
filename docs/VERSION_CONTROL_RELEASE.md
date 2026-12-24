@@ -8,13 +8,10 @@ This policy controls how source changes are proposed, reviewed, tested, versione
 
 | Branch | Purpose | Rule |
 | --- | --- | --- |
-| `main` | Production-ready source | Protected; changes enter through reviewed pull requests |
-| `current-focus-development` | Integration and Preview testing | Normal development target |
-| `feature/<short-name>` | Optional isolated feature work | Branch from development; merge back through PR |
-| `fix/<short-name>` | Optional isolated bug fix | Branch from development; merge back through PR |
-| `hotfix/<short-name>` | Urgent Production correction | Requires incident context and expedited review; merge back into development after release |
+| `current-focus-development` | All development, integration, and Preview validation | The only development branch; commit directly here using the agreed activity workflow |
+| `main` | Production source | Production-only branch; changes enter through an approved pull request |
 
-The current project may continue to use `current-focus-development` directly for small changes. For larger or parallel work, use short-lived feature/fix branches. Do not create long-lived branches without a clear reason.
+**No additional branches:** Do not create `development`, `feature/*`, `fix/*`, `hotfix/*`, or other branches. Keep the repository limited to `current-focus-development` and `main`.
 
 ## 3. Pull request controls
 
@@ -153,3 +150,8 @@ The repository currently has:
 - A separate Preview secrets workflow restricted to `current-focus-development`.
 
 The repository still requires administrator configuration of branch protection/rulesets and a protected GitHub Environment named `production` with required reviewers. The workflow must reference that environment for the approval gate to apply. These settings cannot be guaranteed by committing this document alone.
+
+
+## 2026-12-24 — SC-DEV-002 branch and protection verification
+
+The only intended branches are `current-focus-development` and `main`; no additional branches are authorized. GitHub reported both branches as unprotected and the repository rulesets list was empty at the audit checkpoint. An authorized repository administrator must configure protection: require PRs and at least one approval for `main`, require successful development validation, dismiss stale approvals, require conversation resolution, and block force-push/deletion. Protect `current-focus-development` against force-push/deletion while preserving direct commits. The GitHub integration used for this audit cannot create or edit branch protection/rulesets. Production Environment required reviewers and branch restrictions also remain unverified.

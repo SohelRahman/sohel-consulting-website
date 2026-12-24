@@ -82,3 +82,20 @@ See [Version Control and Release Management Policy](docs/VERSION_CONTROL_RELEASE
 - [ ] Complete the CMS acceptance checklist in [Testing and QA](docs/TESTING.md).
 
 A prior Cloudflare screenshot showing a Ready deployment for an earlier commit is not evidence that the on-page editor commit is deployed. Production remains excluded.
+
+## SC-DEV-002 — Release-readiness audit (2026-12-24)
+
+| Gate | Verified result | Remaining action |
+|---|---|---|
+| Development CI | Passed on `48bd4abd7817e03c57bacc3de5414da07471a911` in [run #2102](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/51635451554) | Re-run after the next source/documentation commit |
+| Cloudflare branch Preview build | Cloudflare Workers & Pages check succeeded for the same SHA | Verify live runtime version/source and run authenticated acceptance |
+| Dedicated GitHub Preview deploy | [Run #680 skipped](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/51635451541) | Verify whether this separate Worker is still required; no deploy was run |
+| Preview runtime smoke | [Run #662 skipped](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/51635451707) | Run after confirming the exact Preview target/revision |
+| Preview Admin diagnostic | [Run #141 skipped](https://github.com/SohelRahman/sohel-consulting-website/actions/runs/51635451646) | Fresh read-only D1 audit and target verification required |
+| PR #1 | Draft, open, unmerged; GitHub reports dirty/non-mergeable | Resolve divergence/conflict; do not merge yet |
+| Branch protection | Both branches unprotected; no repository rulesets | Authorized admin must configure protection in GitHub Settings |
+| Production Environment | Required reviewers/branch policy not verified | Authorized admin must inspect/configure environment protection |
+| Authenticated Preview acceptance | Incomplete | Finish MFA lifecycle, RBAC, CMS/Page Builder, media, session, desktop/mobile tests |
+| Production acceptance | Not performed | Remains NO-GO until all release gates pass |
+
+The Cloudflare branch Preview build check for Worker `consulting` is distinct from the repository's guarded Preview deployment workflow, which targets the separate Worker configured in `wrangler.preview.toml`. A successful build check does not prove authenticated runtime acceptance or the exact live Worker version. No Production operation, PR merge, migration, remote database write, or secret change occurred during this audit.
