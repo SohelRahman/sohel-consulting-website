@@ -381,21 +381,38 @@ async function testTotpAndInvalidChallenges(url) {
   await assertChallenge(fixture, payload, "login", false);
   await assertAuditCount(fixture, "admin_mfa_challenge_issued", 1);
 
+  const failuresBeforePurposeMismatch = await count("audit_logs", `entity_id=${quote(fixture.id)} AND action='admin_mfa_verification_failed'`);
   const wrongPurpose = await request(url, "/api/admin/mfa/confirm", { method: "POST", body: { code: "000000" }, cookie: challenge.cookie });
   await expectStatus(wrongPurpose, 401, "login challenge rejected by enrollment confirmation route");
   await assertChallenge(fixture, payload, "login", false);
+  assert.equal(
+    await count("audit_logs", `entity_id=${quote(fixture.id)} AND action='admin_mfa_verification_failed'`),
+    failuresBeforePurposeMismatch,
+    "purpose mismatch must be rejected before factor verification or failure auditing"
+  );
 
   const token = challenge.cookie.slice("__Host-sr_admin_challenge=".length);
-  const tampered = token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
+  const [tokenPayload, signature] = token.split(".");
+  assert.ok(tokenPayload && signature, "challenge token must contain a payload and signature");
+  // Change a significant leading signature bit. Mutating only the final base64url
+  // character can alter unused padding bits and decode to the original signature.
+  const tamperedSignature = (signature[0] === "A" ? "B" : "A") + signature.slice(1);
+  const tampered = `${tokenPayload}.${tamperedSignature}`;
+  const failuresBeforeTamperedSignature = await count("audit_logs", `entity_id=${quote(fixture.id)} AND action='admin_mfa_verification_failed'`);
   const invalidChallenge = await mfaVerify(url, `__Host-sr_admin_challenge=${tampered}`, { code: "000000" });
   await expectStatus(invalidChallenge, 401, "invalid signature challenge");
   await assertChallenge(fixture, payload, "login", false);
+  assert.equal(
+    await count("audit_logs", `entity_id=${quote(fixture.id)} AND action='admin_mfa_verification_failed'`),
+    failuresBeforeTamperedSignature,
+    "invalid signature must be rejected before factor verification or failure auditing"
+  );
 
   const badCode = await mfaVerify(url, challenge.cookie, { code: await invalidTotp(fixture) });
   await expectStatus(badCode, 401, "invalid TOTP");
   await assertChallenge(fixture, payload, "login", false);
   assert.equal(Number((await row(`SELECT last_totp_counter FROM admin_mfa_credentials WHERE user_id=${quote(fixture.id)}`)).last_totp_counter), -1);
-  await assertAuditCount(fixture, "admin_mfa_verification_failed", 1);
+  await assertAuditCount(fixture, "admin_mfa_verification_failed", failuresBeforeTamperedSignature + 1);
 
   const code = await freshTotp(fixture);
   const success = await mfaVerify(url, challenge.cookie, { code: code.code });
